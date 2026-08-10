@@ -1,13 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  animate,
-  motion,
-  useInView,
-  useMotionValue,
-  useTransform,
-} from "motion/react";
+import { useRef, useState } from "react";
+import { motion, useInView } from "motion/react";
 import type { Locale } from "@/i18n/config";
 import { CountUp } from "@/components/CountUp";
 import { Reveal } from "@/components/Reveal";
@@ -16,7 +10,11 @@ import { Reveal } from "@/components/Reveal";
  * 「心绪轨迹」用户分析：按调研稿用 SVG 重绘（不贴原图）。
  * 左 = 测试得分环形图；右 = 问卷最高得分项饼图。
  * 环形图比例由原图像素测量还原：84.83 / 3.31 / 8.55 / 3.31。
- * 动效：分段扫入式入场；悬停/点按分段加粗聚焦并显示占比；饼图楔形旋转切入。
+ *
+ * Safari 兼容要点：图表的「最终形态」就是 DOM 默认态（dasharray/形状直接画好），
+ * 入场动效用 CSS animation 叠加（inView 后加 class）；WAAPI/JS 任一环节失败，
+ * 页面也只是静帧呈现完整图表，不会出现空白（此前 framer-motion 驱动 strokeDasharray
+ * 与 transform-box 的方案在 Safari 上经常整张图不出）。
  */
 
 /** 环形图配色（原图取色） */
@@ -58,68 +56,61 @@ const SEG_ANIM: Record<string, { delay: number; duration: number }> = {
   olive: { delay: 1.35, duration: 0.3 },
 };
 
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-/** 单个环形分段：进入视口后沿弧线扫入；悬停/点按加粗、其余变暗 */
+/** 单个环形分段：静态 dasharray 即最终态；inView 后加 .seg-run 播扫入（失败=静帧完整图） */
 function DonutSegment({
   seg,
   activeKey,
   onActivate,
+  run,
 }: {
   seg: DonutSeg;
   activeKey: string | null;
   onActivate: (key: string | null) => void;
+  run: boolean;
 }) {
-  const ref = useRef<SVGCircleElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  const progress = useMotionValue(0);
-  const dasharray = useTransform(progress, (p) => `${p} ${DONUT_C - p}`);
-
-  useEffect(() => {
-    if (!inView) return;
-    const a = SEG_ANIM[seg.key];
-    const controls = animate(progress, (DONUT_C * seg.span) / 360, {
-      duration: a.duration,
-      delay: a.delay,
-      ease: EASE_OUT,
-    });
-    return () => controls.stop();
-  }, [inView, progress, seg]);
-
+  const a = SEG_ANIM[seg.key];
   const isActive = activeKey === seg.key;
+  const len = (DONUT_C * seg.span) / 360;
   return (
-    <motion.circle
-      ref={ref}
+    <circle
       cx="120"
       cy="120"
       r={DONUT_R}
       fill="none"
       stroke={seg.color}
-      strokeDasharray={dasharray}
       strokeDashoffset={(-DONUT_C * seg.start) / 360}
-      animate={{
-        strokeWidth: isActive ? 38 : 30,
-        opacity: activeKey === null || isActive ? 1 : 0.35,
-      }}
-      transition={{ duration: 0.25 }}
+      className={`donut-seg${run ? " seg-run" : ""}`}
+      style={
+        {
+          "--dash": `${len}`,
+          "--rest": `${DONUT_C - len}`,
+          "--dur": `${a.duration}s`,
+          "--delay": `${a.delay}s`,
+          strokeWidth: isActive ? 38 : 30,
+          opacity: activeKey === null || isActive ? 1 : 0.35,
+          cursor: "pointer",
+        } as React.CSSProperties
+      }
       onMouseEnter={() => onActivate(seg.key)}
       onMouseLeave={() => onActivate(null)}
       onClick={() => onActivate(isActive ? null : seg.key)}
-      style={{ cursor: "pointer" }}
     >
       <title>{`${seg.range} · ${seg.pct}`}</title>
-    </motion.circle>
+    </circle>
   );
 }
 
 /** 测试得分环形图：84.83 / 3.31 / 8.55 / 3.31（从顶部顺时针排布，小分段在右侧） */
 function ScoreDonut({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const ref = useRef<SVGSVGElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const activeSeg = DONUT_SEGS.find((s) => s.key === activeKey);
   return (
     <div>
       <svg
+        ref={ref}
         viewBox="0 0 300 240"
         className="w-full max-w-[420px]"
         role="img"
@@ -132,6 +123,7 @@ function ScoreDonut({ locale }: { locale: Locale }) {
               seg={seg}
               activeKey={activeKey}
               onActivate={setActiveKey}
+              run={inView}
             />
           ))}
         </g>
@@ -173,35 +165,27 @@ function ScoreDonut({ locale }: { locale: Locale }) {
   );
 }
 
-/** 问卷饼图：橙色圆弹入，灰色楔形（11.86%）旋转切入 */
+/** 问卷饼图：橙色圆 + 灰色楔形（11.86%）；静帧即最终态，inView 后播弹入/切入 */
 function SurveyPie() {
+  const ref = useRef<SVGSVGElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
   return (
     <svg
+      ref={ref}
       viewBox="0 0 200 200"
       className="w-full max-w-[180px] shrink-0"
       role="img"
       aria-label="88.14%"
     >
-      <motion.circle
-        cx="100"
-        cy="100"
-        r="88"
-        fill={DONUT_COLORS.orange}
-        initial={{ scale: 0.4, opacity: 0 }}
-        whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.55, ease: EASE_OUT }}
-        style={{ transformBox: "fill-box", transformOrigin: "center" }}
-      />
-      <motion.path
-        d="M100 100 L184.6 75.7 A88 88 0 0 1 178.6 139.7 Z"
-        fill={PIE_GRAY}
-        initial={{ rotate: -40, opacity: 0 }}
-        whileInView={{ rotate: 0, opacity: 1 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.5, delay: 0.55, ease: "easeOut" }}
-        style={{ transformBox: "view-box", transformOrigin: "100px 100px" }}
-      />
+      <g className={`pie-pop${inView ? " run" : ""}`}>
+        <circle cx="100" cy="100" r="88" fill={DONUT_COLORS.orange} />
+      </g>
+      <g className={`pie-wedge${inView ? " run" : ""}`}>
+        <path
+          d="M100 100 L184.6 75.7 A88 88 0 0 1 178.6 139.7 Z"
+          fill={PIE_GRAY}
+        />
+      </g>
     </svg>
   );
 }
@@ -229,6 +213,34 @@ export function MoodUserAnalysis({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   return (
     <section data-nav-theme="light" className="theme-light bg-white">
+      {/* 图表动效 CSS：关键——默认态=最终态，动画只是叠加增强 */}
+      <style>{`
+        .donut-seg {
+          stroke-dasharray: var(--dash) var(--rest);
+          transition: stroke-width 0.25s ease, opacity 0.25s ease;
+        }
+        .donut-seg.seg-run {
+          animation: donut-sweep var(--dur) cubic-bezier(0.22, 1, 0.36, 1) var(--delay) backwards;
+        }
+        @keyframes donut-sweep {
+          from { stroke-dasharray: 0 var(--rest); }
+        }
+        .pie-pop, .pie-wedge { transform-box: fill-box; }
+        .pie-pop { transform-origin: center; }
+        .pie-wedge { transform-box: view-box; transform-origin: 100px 100px; }
+        .pie-pop.run {
+          animation: pie-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+        @keyframes pie-pop {
+          from { transform: scale(0.4); opacity: 0; }
+        }
+        .pie-wedge.run {
+          animation: pie-wedge 0.5s ease-out 0.55s backwards;
+        }
+        @keyframes pie-wedge {
+          from { transform: rotate(-40deg); opacity: 0; }
+        }
+      `}</style>
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
         <Reveal>
           <p className="font-sans text-xs uppercase tracking-[0.25em] text-black/40">
