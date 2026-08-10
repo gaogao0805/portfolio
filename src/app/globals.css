@@ -67,6 +67,19 @@
   font-family: "Smiley Sans CJK", var(--font-display);
 }
 
+/* Oooh Baby：手写连笔西文，用于标题背后的彩色英文水印（如心绪轨迹 hero） */
+@font-face {
+  font-family: "Oooh Baby";
+  src: url("/fonts/OoohBaby.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-oooh {
+  font-family: "Oooh Baby", cursive;
+}
+
 :root {
   color-scheme: light;
 }

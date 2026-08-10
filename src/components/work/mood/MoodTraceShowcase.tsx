@@ -16,7 +16,8 @@ import { MoodBoard } from "@/components/work/mood/MoodBoard";
 /** 项目主题色：粉橙渐变（旅程线、强调数字共用） */
 const MOOD_TONE = { from: "#FF6FA5", to: "#FF9448" } as const;
 
-/** 引线标注：细线 + 小菱形，从界面元素引到两侧说明文字（移动端空间不足，隐藏） */
+/** 引线标注：细线 + 小菱形，从界面元素引到两侧说明文字（移动端空间不足，隐藏）。
+    文案里的 **重点词** 会渲染成加粗强调（见 renderNote） */
 const MOOD_NOTES: {
   side: "left" | "right";
   /** 引线的纵向位置（占手机框高度的百分比，线随文字块垂直居中） */
@@ -30,29 +31,29 @@ const MOOD_NOTES: {
     side: "right",
     top: "10%",
     reach: 70,
-    zh: "可以通过自行记录来补充情绪细节",
-    en: "Manual logging to enrich mood details",
+    zh: "可以通过**自行记录**来补充情绪细节",
+    en: "**Manual logging** to enrich mood details",
   },
   {
     side: "right",
     top: "29%",
     reach: 110,
-    zh: "可视化的情绪IP",
-    en: "A visual mood mascot",
+    zh: "可视化的**情绪IP**",
+    en: "A visual **mood mascot**",
   },
   {
     side: "left",
     top: "45%",
     reach: 60,
-    zh: "可以看到可视化的情绪数据；卡片附加活动推荐模块，直达疗愈推荐内容",
-    en: "Visual mood data at a glance — the card also carries activity recommendations straight into healing content",
+    zh: "可以看到可视化的**情绪数据**；卡片附加活动推荐模块，直达**疗愈推荐内容**",
+    en: "Visual **mood data** at a glance — the card also carries activity recommendations straight into **healing content**",
   },
   {
     side: "left",
     top: "71%",
     reach: 60,
-    zh: "在趋势模块可以看到情绪的变动，更好的管理自己的情绪，还可以直接查看更长跨度下（日/周/月）的时间变动，方便后续就医",
-    en: "The trend module visualizes mood changes for better self-management, with day / week / month spans — handy context for doctor visits",
+    zh: "在趋势模块可以看到**情绪的变动**，更好的管理自己的情绪，还可以直接查看更长跨度下（**日/周/月**）的时间变动，方便后续**就医**",
+    en: "The **trend module** visualizes mood changes for better self-management, with **day / week / month** spans — handy context for **doctor visits**",
   },
 ];
 
@@ -62,22 +63,22 @@ const HEAL_NOTES: typeof MOOD_NOTES = [
     side: "left",
     top: "11.5%",
     reach: 60,
-    zh: "用户也可以通过自行搜索，来寻找适合自己的活动项目",
-    en: "Users can also search directly for activities that suit them",
+    zh: "用户也可以通过**自行搜索**，来寻找适合自己的活动项目",
+    en: "Users can also **search directly** for activities that suit them",
   },
   {
     side: "left",
     top: "23%",
     reach: 60,
-    zh: "针对当前状态，进行AI活动推荐，帮助用户快速选择适合的放松方式",
-    en: "AI recommends activities for the current state, helping users quickly pick a way to unwind",
+    zh: "针对当前状态，进行**AI活动推荐**，帮助用户快速选择适合的放松方式",
+    en: "**AI recommends** activities for the current state, helping users quickly pick a way to unwind",
   },
   {
     side: "left",
     top: "55%",
     reach: 60,
-    zh: "给予活动大类筛选，可以直接选择自己想要的疗愈方式",
-    en: "Category filters let users jump straight to the healing format they want",
+    zh: "给予**活动大类筛选**，可以直接选择自己想要的疗愈方式",
+    en: "**Category filters** let users jump straight to the healing format they want",
   },
 ];
 
@@ -87,24 +88,37 @@ const TRACK_NOTES: typeof MOOD_NOTES = [
     side: "right",
     top: "24%",
     reach: 60,
-    zh: "奖励机制，鼓励用户通过参与疗愈活动来获得阶段性奖励",
-    en: "A reward mechanism that grants milestone rewards for taking part in healing activities",
+    zh: "**奖励机制**，鼓励用户通过参与疗愈活动来获得**阶段性奖励**",
+    en: "A **reward mechanism** that grants **milestone rewards** for taking part in healing activities",
   },
   {
     side: "right",
     top: "58%",
     reach: 60,
-    zh: "日程安排，对于双向情感患者，管理日常生活和按时吃药非常重要，因此可以辅助用户管理自己，更好的生活",
-    en: "Scheduling: for people with bipolar disorder, managing daily life and taking medication on time is vital — this helps them manage themselves and live better",
+    zh: "**日程安排**，对于双向情感患者，管理日常生活和**按时吃药**非常重要，因此可以辅助用户管理自己，更好的生活",
+    en: "**Scheduling**: for people with bipolar disorder, managing daily life and **taking medication on time** is vital — this helps them manage themselves and live better",
   },
   {
     side: "right",
     top: "80%",
     reach: 60,
-    zh: "月度报告通过心情颜色的可视化，快速看到自己的情绪变动，同时给予指导建议",
-    en: "The monthly report visualizes moods as colors, so emotional shifts are clear at a glance, with guidance alongside",
+    zh: "**月度报告**通过心情颜色的可视化，快速看到自己的**情绪变动**，同时给予指导建议",
+    en: "The **monthly report** visualizes moods as colors, so **emotional shifts** are clear at a glance, with guidance alongside",
   },
 ];
+
+/** 标注文案里的 **重点词** → 加粗强调（颜色同正文） */
+function renderNote(text: string) {
+  return text.split("**").map((part, i) =>
+    i % 2 === 1 ? (
+      <strong key={i} className="font-semibold">
+        {part}
+      </strong>
+    ) : (
+      part
+    )
+  );
+}
 
 type SectionDef = {
   eyebrow: string;
@@ -226,13 +240,13 @@ function MoodShot({
             className="absolute right-full z-20 hidden -translate-y-1/2 items-center md:flex"
             style={{ top: n.top }}
           >
-            <p className="w-52 shrink-0 text-right text-sm leading-snug text-black/60">
-              {n[locale]}
+            <p className="w-max max-w-60 shrink-0 text-pretty text-right text-sm leading-snug text-black/60">
+              {renderNote(n[locale])}
             </p>
             <span className="mx-1.5 h-1 w-1 shrink-0 rotate-45 bg-[#C99B6A]" aria-hidden />
             <span
               className="h-px shrink-0 bg-[#C99B6A]/50"
-              style={{ width: 24 + n.reach, marginRight: -n.reach }}
+              style={{ width: 56 + n.reach, marginRight: -n.reach }}
               aria-hidden
             />
           </div>
@@ -244,12 +258,12 @@ function MoodShot({
           >
             <span
               className="h-px shrink-0 bg-[#C99B6A]/50"
-              style={{ width: 24 + n.reach, marginLeft: -n.reach }}
+              style={{ width: 56 + n.reach, marginLeft: -n.reach }}
               aria-hidden
             />
             <span className="mx-1.5 h-1 w-1 shrink-0 rotate-45 bg-[#C99B6A]" aria-hidden />
-            <p className="w-52 shrink-0 text-left text-sm leading-snug text-black/60">
-              {n[locale]}
+            <p className="w-max max-w-60 shrink-0 text-pretty text-left text-sm leading-snug text-black/60">
+              {renderNote(n[locale])}
             </p>
           </div>
         )
@@ -276,12 +290,17 @@ function MoodIntro({ locale }: { locale: Locale }) {
         <Reveal>
           <div className="grid gap-10 md:grid-cols-[1fr_220px] md:items-end">
             <div className="max-w-3xl">
-              <p className="font-sans text-xs uppercase tracking-[0.25em] text-black/40">
-                PRODUCT INTRO
-              </p>
-              <h2 className="display mt-3 text-3xl leading-[1.15] text-black sm:text-5xl">
-                {isZh ? "什么是双相情感障碍？" : "What is bipolar disorder?"}
-              </h2>
+              <div className="relative pt-8 sm:pt-10">
+                <span
+                  aria-hidden
+                  className="font-oooh pointer-events-none absolute left-0 top-0 -rotate-2 select-none whitespace-nowrap bg-gradient-to-r from-[#FFCEDB] to-[#FFD8BC] bg-clip-text text-4xl leading-none text-transparent opacity-70 sm:text-6xl"
+                >
+                  Product Intro
+                </span>
+                <h2 className="display relative text-3xl leading-[1.15] text-black sm:text-5xl">
+                  {isZh ? "什么是双相情感障碍？" : "What is bipolar disorder?"}
+                </h2>
+              </div>
               <p className="mt-4 text-sm leading-relaxed text-black/60 sm:text-base">
                 {isZh
                   ? "双相情感障碍是一种心理障碍，严重影响情绪稳定性，需要干预和支持。目前有超过 840 万人患有该症状——前一秒还很兴奋，下一秒就陷入了抑郁。"
@@ -368,15 +387,24 @@ function MoodSection({
           : "max-w-3xl"
       }
     >
-      <p className="font-sans text-xs uppercase tracking-[0.25em] text-black/40">
-        {def.eyebrow}
-      </p>
-      <h2
-        data-journey-anchor
-        className="display mt-3 text-3xl leading-[1.15] text-black sm:text-5xl"
-      >
-        {def.title[locale]}
-      </h2>
+      <div className="relative pt-8 sm:pt-10">
+        <span
+          aria-hidden
+          className="font-oooh pointer-events-none absolute left-0 top-0 -rotate-2 select-none whitespace-nowrap bg-gradient-to-r from-[#FFCEDB] to-[#FFD8BC] bg-clip-text text-4xl leading-none text-transparent opacity-70 sm:text-6xl"
+        >
+          {/* 由 eyebrow（"MOOD TRACE · 01"）推导花体文案（"Mood Trace 01"） */}
+          {def.eyebrow
+            .replace(" · ", " ")
+            .toLowerCase()
+            .replace(/\b[a-z]/g, (c) => c.toUpperCase())}
+        </span>
+        <h2
+          data-journey-anchor
+          className="display relative text-3xl leading-[1.15] text-black sm:text-5xl"
+        >
+          {def.title[locale]}
+        </h2>
+      </div>
       <p className="mt-4 text-sm leading-relaxed text-black/60 sm:text-base">
         {def.lead[locale]}
       </p>

@@ -76,12 +76,17 @@ export function MoodBoard({ locale }: { locale: Locale }) {
     <section data-nav-theme="light" className="theme-light bg-bg-gray">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-24">
         <Reveal>
-          <p className="font-sans text-xs uppercase tracking-[0.25em] text-black/40">
-            Mood Board · 情绪版
-          </p>
-          <h2 className="display mt-3 text-3xl leading-[1.15] text-black sm:text-5xl">
-            {isZh ? "温暖、治愈、明亮、放松" : "Warm, heal, bright, relax"}
-          </h2>
+          <div className="relative pt-8 sm:pt-10">
+            <span
+              aria-hidden
+              className="font-oooh pointer-events-none absolute left-0 top-0 -rotate-2 select-none whitespace-nowrap bg-gradient-to-r from-[#FFCEDB] to-[#FFD8BC] bg-clip-text text-4xl leading-none text-transparent opacity-70 sm:text-6xl"
+            >
+              Mood Board
+            </span>
+            <h2 className="display relative text-3xl leading-[1.15] text-black sm:text-5xl">
+              {isZh ? "温暖、治愈、明亮、放松" : "Warm, heal, bright, relax"}
+            </h2>
+          </div>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-black/55 sm:text-base">
             {isZh
               ? "通过产品定位提炼关键词，从而明确设计方法——视觉上干净整洁，贴合产品用户群体。四个关键词，也是整个视觉语言的四种氛围。"

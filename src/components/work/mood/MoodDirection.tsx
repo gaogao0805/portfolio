@@ -245,12 +245,17 @@ export function MoodDirection({ locale }: { locale: Locale }) {
     <section data-nav-theme="light" className="theme-light bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-24">
         <Reveal>
-          <p className="font-sans text-xs uppercase tracking-[0.25em] text-black/40">
-            Product Direction
-          </p>
-          <h2 className="display mt-3 text-3xl leading-[1.15] text-black sm:text-5xl">
-            {isZh ? "产品方向" : "Product direction"}
-          </h2>
+          <div className="relative pt-8 sm:pt-10">
+            <span
+              aria-hidden
+              className="font-oooh pointer-events-none absolute left-0 top-0 -rotate-2 select-none whitespace-nowrap bg-gradient-to-r from-[#FFCEDB] to-[#FFD8BC] bg-clip-text text-4xl leading-none text-transparent opacity-70 sm:text-6xl"
+            >
+              Product Direction
+            </span>
+            <h2 className="display relative text-3xl leading-[1.15] text-black sm:text-5xl">
+              {isZh ? "产品方向" : "Product direction"}
+            </h2>
+          </div>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-black/60 sm:text-base">
             {isZh
               ? "通过前期调研总结用户画像，以马斯洛需求层次理论为基础、结合 Kano 模型提炼用户需求，确定产品的思路和方向。"

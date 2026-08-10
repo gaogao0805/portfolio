@@ -195,12 +195,17 @@ export function MoodCompetitors({ locale }: { locale: Locale }) {
     <section data-nav-theme="light" className="theme-light bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
         <Reveal>
-          <p className="font-sans text-xs uppercase tracking-[0.25em] text-black/40">
-            USER RESEARCH
-          </p>
-          <h2 className="display mt-3 text-3xl leading-[1.15] text-black sm:text-5xl">
-            {isZh ? "竞品分析" : "Competitive analysis"}
-          </h2>
+          <div className="relative pt-8 sm:pt-10">
+            <span
+              aria-hidden
+              className="font-oooh pointer-events-none absolute left-0 top-0 -rotate-2 select-none whitespace-nowrap bg-gradient-to-r from-[#FFCEDB] to-[#FFD8BC] bg-clip-text text-4xl leading-none text-transparent opacity-70 sm:text-6xl"
+            >
+              Competitive Analysis
+            </span>
+            <h2 className="display relative text-3xl leading-[1.15] text-black sm:text-5xl">
+              {isZh ? "竞品分析" : "Competitive analysis"}
+            </h2>
+          </div>
 
           {/* 对照表：直接画在页面上，移动端横滑 */}
           <div className="mt-8 overflow-x-auto">
