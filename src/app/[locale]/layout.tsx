@@ -52,7 +52,9 @@ export default async function LocaleLayout({
       lang={locale === "zh" ? "zh-CN" : "en"}
       className="h-full"
     >
-      <body className="flex min-h-full flex-col">
+      {/* suppressHydrationWarning：Grammarly 等浏览器插件会在水合前往 body
+          注入 data 属性（data-gr-ext-installed 等），忽略这层无害差异 */}
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
         {/* 进站一律从顶部开始（带 # 锚点的链接除外）：
             关浏览器滚动恢复 + 前 2 秒每 100ms 强制回顶——部分手机浏览器
             不支持 scrollRestoration，或在 load 后很久才恢复上次位置 */}
