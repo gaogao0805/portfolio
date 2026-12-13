@@ -22,7 +22,7 @@ const GOLD = "#A48341";
 const GOLD_NUM = "#EFB54D";
 const TEAL = "#02A87E";
 const AGENT_AVATAR =
-  "https://static.go2ready.com/app/agents/Shenrui/job-recommendation/avatar/Shenrui_job-recommendation_avatar.png";
+  "/images/ready-agents/shenrui-job.png";
 
 /* ---------------- 小图标 ---------------- */
 

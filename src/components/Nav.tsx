@@ -30,6 +30,8 @@ export function Nav({
 
   // 简历页的右上按钮换成「首页」（回首页顶部）；其他页面点「简历」落在关于页顶部（不再跳到中段锚点）
   const onAbout = pathname.replace(/^\/(zh|en)/, "").startsWith("/about");
+  const navItemClass =
+    "inline-flex min-h-10 items-center px-2 text-sm font-medium text-black transition-opacity hover:opacity-60 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black";
 
   return (
     <header className="relative z-40">
@@ -47,12 +49,12 @@ export function Nav({
           </span>
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Link
             href={onAbout ? `/${locale}` : `/${locale}/about`}
-            className="rounded-full border border-line px-4 py-1.5 text-sm text-fg transition-colors hover:border-accent hover:text-accent"
+            className={navItemClass}
           >
-            {onAbout ? nav.home : nav.resume}
+            {onAbout ? "Home" : "Resume"}
           </Link>
           {/* 「联系」：唤出 3D 工牌（移动端隐藏——左下 N 浮钮同能唤出） */}
           <button
@@ -60,13 +62,13 @@ export function Nav({
             onClick={toggle}
             onPointerEnter={warm}
             onFocus={warm}
-            className="hidden rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-black transition-transform hover:-translate-y-0.5 sm:inline-block"
+            className={`${navItemClass} hidden sm:inline-flex`}
           >
-            {nav.contact}
+            Contact
           </button>
           <Link
             href={toggleHref}
-            className="rounded-full border border-line px-3 py-1.5 font-sans text-xs text-fg transition-colors hover:border-accent hover:text-accent"
+            className={navItemClass}
           >
             {nav.langLabel}
           </Link>

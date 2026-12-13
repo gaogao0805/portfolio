@@ -6,7 +6,6 @@ import { motion } from "motion/react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import BlurText from "@/components/BlurText";
-import { useLanyard } from "@/components/lanyard/LanyardProvider";
 
 /** 选框光标 + 名字标签（Figma 设计稿素材 2008:184，青标 + Smiley 名牌） */
 function CursorTag() {
@@ -33,7 +32,6 @@ export function Hero({
   introAlt?: string;
 }) {
   const byChar = locale === "zh";
-  const { show, warm } = useLanyard();
   // 双 slogan 随机轮换：SSR 与首帧渲染 A（避免水合不一致），
   // 挂载后掷硬币换 B——此刻逐字动画还在模糊透明段，换句无感
   const [alt, setAlt] = useState(0);
@@ -214,7 +212,7 @@ export function Hero({
         </motion.p>
       ) : null}
 
-      {/* 按钮组：实心青 + 白底灰边（设计稿 Frame 427319478/479/480） */}
+      {/* 直达作品区 */}
       <motion.div
         className="relative z-10 mt-10 flex flex-wrap items-center justify-center gap-4"
         initial={{ opacity: 0, y: 12 }}
@@ -237,22 +235,6 @@ export function Hero({
           className="rounded-full bg-accent px-7 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
         >
           {home.ctaWork}
-        </Link>
-        <button
-          type="button"
-          onClick={show}
-          onPointerEnter={warm}
-          onFocus={warm}
-          className="hidden rounded-full border border-[#BBC3C9] bg-white px-7 py-3 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent sm:block"
-        >
-          {home.ctaContact}
-        </button>
-        {/* 看简历：跳到关于页的简历时间线锚点 */}
-        <Link
-          href={`/${locale}/about#resume`}
-          className="rounded-full border border-[#BBC3C9] bg-white px-7 py-3 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent"
-        >
-          {home.ctaResume}
         </Link>
       </motion.div>
     </section>

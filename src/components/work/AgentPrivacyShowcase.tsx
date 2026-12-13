@@ -55,7 +55,7 @@ const FIELD_META: Record<string, { label: string; placeholder: string }> = {
 
 const metaFor = (key: string) => FIELD_META[key] || FIELD_META[key.slice(0, key.lastIndexOf("_"))];
 
-const AVATAR_URL = "https://static.go2ready.com/app/asset/avatar.png";
+const AVATAR_URL = "/images/ready-agents/privacy-avatar.png";
 
 /* ---------------- 数据模型与 Mock（对外展示四档） ---------------- */
 

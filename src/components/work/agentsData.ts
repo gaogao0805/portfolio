@@ -33,10 +33,10 @@ export const AGENTS: Agent[] = [
     tags: ["长期主义", "温柔坚定"],
     tint: "rgba(206, 244, 247, 1)",
     circleGradient: ["rgba(206, 244, 247, 1)", "rgba(206, 244, 247, 0)"],
-    bigImage: "https://static.go2ready.com/app/asset/agent-select/v3/shennan.png",
+    bigImage: "/images/ready-agents/shennan.png",
     avatar: {
-      selected: "https://static.go2ready.com/app/asset/agent-select/v2/shennanSelected.png",
-      unselected: "https://static.go2ready.com/app/asset/agent-select/v2/shennanUnselected.png",
+      selected: "/images/ready-agents/shennan-selected.png",
+      unselected: "/images/ready-agents/shennan-unselected.png",
     },
     colors: {
       primary: "rgba(186, 230, 234, 1)",
@@ -54,10 +54,10 @@ export const AGENTS: Agent[] = [
     tags: ["热情靠谱", "一秒共情"],
     tint: "rgba(222, 247, 206, 1)",
     circleGradient: ["rgba(222, 247, 206, 1)", "rgba(222, 247, 206, 0)"],
-    bigImage: "https://static.go2ready.com/app/asset/agent-select/v3/xiaxiaoye.png",
+    bigImage: "/images/ready-agents/xiaxiaoye.png",
     avatar: {
-      selected: "https://static.go2ready.com/app/asset/agent-select/v2/xiaxiaoyeSelected.png",
-      unselected: "https://static.go2ready.com/app/asset/agent-select/v2/xiaxiaoyeUnselected.png",
+      selected: "/images/ready-agents/xiaxiaoye-selected.png",
+      unselected: "/images/ready-agents/xiaxiaoye-unselected.png",
     },
     colors: {
       primary: "rgba(202, 239, 177, 1)",
@@ -75,10 +75,10 @@ export const AGENTS: Agent[] = [
     tags: ["慢热理工脑", "问题拆解"],
     tint: "rgba(222, 228, 254, 1)",
     circleGradient: ["rgba(222, 228, 254, 1)", "rgba(222, 228, 254, 0)"],
-    bigImage: "https://static.go2ready.com/app/asset/agent-select/v3/zhangmingming.png",
+    bigImage: "/images/ready-agents/zhangmingming.png",
     avatar: {
-      selected: "https://static.go2ready.com/app/asset/agent-select/v2/zhangmingmingSelected.png",
-      unselected: "https://static.go2ready.com/app/asset/agent-select/v2/zhangmingmingUnselected.png",
+      selected: "/images/ready-agents/zhangmingming-selected.png",
+      unselected: "/images/ready-agents/zhangmingming-unselected.png",
     },
     colors: {
       primary: "rgba(203, 211, 252, 1)",
@@ -96,10 +96,10 @@ export const AGENTS: Agent[] = [
     tags: ["护你到底", "我来处理"],
     tint: "rgba(255, 245, 203, 1)",
     circleGradient: ["rgba(255, 245, 203, 1)", "rgba(255, 245, 203, 0)"],
-    bigImage: "https://static.go2ready.com/app/asset/agent-select/v3/xunyuan.png",
+    bigImage: "/images/ready-agents/xunyuan.png",
     avatar: {
-      selected: "https://static.go2ready.com/app/asset/agent-select/v2/xunyuanSelected.png",
-      unselected: "https://static.go2ready.com/app/asset/agent-select/v2/xunyuanUnselected.png",
+      selected: "/images/ready-agents/xunyuan-selected.png",
+      unselected: "/images/ready-agents/xunyuan-unselected.png",
     },
     colors: {
       primary: "rgba(244, 227, 173, 1)",
@@ -117,13 +117,10 @@ export const AGENTS: Agent[] = [
     tags: ["快 准 狠", "一击必中"],
     tint: "rgba(255, 213, 179, 1)",
     circleGradient: ["rgba(255, 213, 179, 1)", "rgba(255, 213, 179, 0)"],
-    bigImage:
-      "https://static.go2ready.com/app/agents/Shenrui/agent-selection/character/Shenrui_agent-selection_character.png",
+    bigImage: "/images/ready-agents/shenrui.png",
     avatar: {
-      selected:
-        "https://static.go2ready.com/app/agents/Shenrui/agent-selection/avatar/selected/Shenrui_agent-selection_avatar_selected.png",
-      unselected:
-        "https://static.go2ready.com/app/agents/Shenrui/agent-selection/avatar/unselected/Shenrui_agent-selection_avatar_unselected.png",
+      selected: "/images/ready-agents/shenrui-selected.png",
+      unselected: "/images/ready-agents/shenrui-unselected.png",
     },
     colors: {
       primary: "#FCCDAA",
@@ -141,13 +138,10 @@ export const AGENTS: Agent[] = [
     tags: ["步步为营", "人定后动"],
     tint: "rgba(182, 224, 255, 1)",
     circleGradient: ["rgba(182, 224, 255, 1)", "rgba(182, 224, 255, 0)"],
-    bigImage:
-      "https://static.go2ready.com/app/agents/Chenzhiheng/agent-selection/character/Chenzhiheng_agent-selection_character.png",
+    bigImage: "/images/ready-agents/chenzhiheng.png",
     avatar: {
-      selected:
-        "https://static.go2ready.com/app/agents/Chenzhiheng/agent-selection/avatar/selected/Chenzhiheng_agent-selection_avatar_selected.png",
-      unselected:
-        "https://static.go2ready.com/app/agents/Chenzhiheng/agent-selection/avatar/unselected/Chenzhiheng_agent-selection_avatar_unselected.png",
+      selected: "/images/ready-agents/chenzhiheng-selected.png",
+      unselected: "/images/ready-agents/chenzhiheng-unselected.png",
     },
     colors: {
       primary: "#B6E0FF",
