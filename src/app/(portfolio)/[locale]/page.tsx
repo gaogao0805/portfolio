@@ -23,7 +23,7 @@ export default async function HomePage({ params }: { params: Promise<{locale:str
   const items = catalog(locale);
   return (
     <main id="top" className="preview-home">
-      <Reel items={items} intro={home.intro} zh={zh} />
+      <Reel items={items} intro={home.intro} />
       <section className="bio">
         <h2 lang="en">
           a little{" "}

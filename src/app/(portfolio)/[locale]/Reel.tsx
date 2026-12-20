@@ -8,7 +8,7 @@ const marks: Record<string,string> = {
   "cyber-warfare":"cards", "event-visual":"visual"
 };
 
-export function Reel({items, intro, zh}:{items:Entry[]; intro:string; zh:boolean}) {
+export function Reel({items, intro}:{items:Entry[]; intro:string}) {
   const stage = useRef<HTMLDivElement>(null);
   const [current,setCurrent] = useState(0);
   const [hover,setHover] = useState<number>();
@@ -68,7 +68,7 @@ export function Reel({items, intro, zh}:{items:Entry[]; intro:string; zh:boolean
           <svg viewBox="0 0 100 96" aria-hidden><path d="M21 35Q-1 40 14 59L22 56Q41 109 72 65L80 41Q98 40 80 29L96 9 66 17 72 3 40 18 14 5 22 25 4 16 21 35 45 24 34 36 69 20 55 32 89 15M33 42l3 9m23-11-3 9M35 58Q50 78 61 54Q48 60 35 58M20 32L15 14 31 29 57 8 47 24 83 5 64 31"/></svg>
           {intro}
         </div>
-        <a className="hint" href="#works">⇣ {zh?"向下滚动":"scroll"}</a>
+        <a className="hint" href="#works" lang="en">⇣ scroll</a>
         <div className="screen">
           {items.map((item,i)=>item.video
             ? <video key={item.slug} muted loop playsInline preload="none" poster={item.cover} src={item.video} style={{opacity:active===i?1:0}}/>
