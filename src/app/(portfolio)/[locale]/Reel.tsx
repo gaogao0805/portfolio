@@ -12,7 +12,6 @@ export function Reel({items, intro, zh}:{items:Entry[]; intro:string; zh:boolean
   const stage = useRef<HTMLDivElement>(null);
   const [current,setCurrent] = useState(0);
   const [hover,setHover] = useState<number>();
-  const [count,setCount] = useState(0);
   const active = hover ?? current;
   useEffect(()=>{
     const video = stage.current?.querySelector("video");
@@ -29,11 +28,9 @@ export function Reel({items, intro, zh}:{items:Entry[]; intro:string; zh:boolean
     const el = stage.current!;
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const start = performance.now();
     let position = window.scrollY, frame = 0;
     function paint() {
       frame = 0;
-      const elapsed = performance.now()-start;
       const distance = window.scrollY-position;
       position += reduced.matches || Math.abs(distance)<.5 ? distance : distance*.16;
       const h = el.clientHeight;
@@ -44,8 +41,7 @@ export function Reel({items, intro, zh}:{items:Entry[]; intro:string; zh:boolean
       el.style.setProperty("--lift",String(index));
       el.style.setProperty("--enter",String(Math.min(1,Math.max(0,(progress-.85)/.65))));
       setCurrent(Math.round(index));
-      setCount(reduced.matches ? 100 : Math.min(100,Math.floor(elapsed/9)));
-      if (position!==window.scrollY || elapsed<920) schedule();
+      if (position!==window.scrollY) schedule();
     }
     function schedule(){ if (!frame) frame=requestAnimationFrame(paint); }
 
@@ -60,7 +56,6 @@ export function Reel({items, intro, zh}:{items:Entry[]; intro:string; zh:boolean
     };
   },[items.length]);
   return <>
-    <div className={count===100?"counter done":"counter"} aria-hidden>{count}</div>
     <section className="track" style={{height:(3+(items.length-1)*.55)*100+"svh"}}>
       <div id="works"><span id="work" /></div>
       <div className="stage" ref={stage}>

@@ -1,0 +1,23 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: #fff;
+}
+.signature { height: 4rem; width: auto }
+@media (min-width: 640px) {
+  .signature { height: 6rem }
+}
+.caption {
+  position: absolute;
+  bottom: 4rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 10px/1.5 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .35em;
+  color: #666;
+}

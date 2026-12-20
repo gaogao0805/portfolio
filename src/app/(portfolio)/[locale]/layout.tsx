@@ -1,3 +1,5 @@
+import { Intro } from "@/components/Intro";
+import { LanguageLink } from "./LanguageLink";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, locales } from "@/i18n/config";
 import "./preview.css";
@@ -22,12 +24,16 @@ export default async function PortfolioLayout({ children, params }: {
   return (
     <html lang={locale === "zh" ? "zh-CN" : "en"}>
       <body>
+        <Intro />
         <nav className="preview-nav" aria-label="Main">
           <a href={home + "projects/"}>works</a>
           <a href={home + "#top"} aria-label="Zoey">
             <img src="/logo.svg" alt="" width="630" height="341" />
           </a>
-          <a href={home + "#contact"}>contact</a>
+          <div className="nav-actions">
+            <a href={home + "#contact"}>contact</a>
+            <LanguageLink />
+          </div>
         </nav>
         {children}
       </body>
