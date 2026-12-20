@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // 我们没用 next/image 优化，导出时关闭默认优化
   images: { unoptimized: true },
-  // 根路径 / 的跳转由 public/index.html 处理（导出模式不支持 redirects()）
+  // 根路径 / 的跳转由 src/app/(entry)/page.tsx 处理（导出模式不支持 redirects()）
   basePath,
   assetPrefix: basePath || undefined,
 };
