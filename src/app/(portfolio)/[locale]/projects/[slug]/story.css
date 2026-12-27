@@ -12,7 +12,6 @@
   padding-inline:0;
 }
 .case-story :is(.story-copy,.story-part,.story-heading,.story-heading + p),
-.case-story .story-results > div > :is(h3,p,span),
 .case-story .story-deck > :is(div:first-child,p) {
   display:block;
   width:100%;
@@ -58,7 +57,7 @@
 }
 .case-story .story-copy > :is(p:not(.text-xs),ul,.space-y-3),
 .case-story .story-heading + p,.case-study .case-story .case-copy > p:not(:first-child),
-.case-story .story-deck > p,.case-story .story-results > div > p {
+.case-story .story-deck > p {
   font-size:var(--body-size);
   line-height:1.58;
   letter-spacing:-.015em;
@@ -84,6 +83,77 @@
 
 .case-story .story-stage { justify-content:center; }
 .case-story .story-stage > :first-child { margin-top:0 }
+.case-story .game-metrics .text-accent { color:var(--ink) }
+.case-story .game-feedback {
+  display:grid;
+  gap:clamp(16px,2vw,32px);
+  margin:0;
+}
+.case-story .game-feedback h3 { margin:0 0 .35em }
+.case-story .game-feedback header p {
+  margin:0;
+  font-size:clamp(16px,1.18vw,20px);
+  line-height:1.7;
+  color:#555;
+  text-wrap:balance;
+}
+.case-story .feedback-images { display:contents }
+.case-story .feedback-images img { margin:0; border-radius:12px }
+@media(min-width:901px) {
+  .case-story :is(.game-feedback,.game-summary) {
+    display:grid;
+    grid-template-columns:1fr .87fr 1fr;
+    column-gap:clamp(16px,2vw,32px);
+  }
+  .case-story .game-feedback {
+    grid-template-rows:auto auto;
+  }
+  .case-story .game-feedback header { align-self:center }
+  .case-story .feedback-images img:first-child { grid-area:1/2/3/3 }
+  .case-story .feedback-images img:nth-child(2) { grid-area:2/1; align-self:end }
+  .case-story .feedback-images img:nth-child(3) { grid-area:1/3 }
+  .case-story .feedback-images img:nth-child(4) { grid-area:2/3; align-self:end }
+}
+@media(min-width:901px) {
+  .case-story .game-summary {
+    grid-template-rows:1fr auto auto 1fr;
+  }
+  .case-story .game-summary .story-stage {
+    grid-area:1/1/5/2;
+    margin:0;
+    align-self:center;
+    max-width:min(420px,calc(42.45vh + 18px));
+    justify-self:start;
+  }
+  .case-story .game-summary .story-copy {
+    grid-area:2/2/3/-1;
+    margin-inline:0;
+    max-width:calc(34 * var(--body-size));
+    text-wrap:pretty;
+  }
+  .case-story .game-metrics {
+    grid-area:3/2/4/-1;
+    margin-top:clamp(40px,4.5vw,76px);
+  }
+  .case-story .game-metrics > div > p:first-child {
+    font-size:clamp(36px,3vw,52px);
+  }
+}
+.case-story .game-metrics {
+  gap:clamp(20px,2vw,36px);
+}
+.case-story .game-metrics > div {
+  border-width:1px 0 0;
+  padding:20px 0 0;
+}
+.case-story .game-metrics > div > p:nth-child(2) {
+  font-size:17px;
+  font-weight:550;
+  text-transform:none;
+  letter-spacing:0;
+  margin-top:12px;
+}
+.case-story .game-metrics > div > p:last-child { margin-top:6px }
 .case-story .story-stack { display:flex; flex-direction:column; align-items:stretch; gap:0 }
 .case-story .story-stack .story-copy { order:-1 }
 .case-story .story-stack .story-stage { margin-bottom:0 }
@@ -276,7 +346,7 @@
 }
 .case-story .story-deck h3 { margin-bottom:0 }
 .case-story #components .story-copy > p { padding-top:0 }
-.case-story .story-results > div > span { margin-top:var(--space) }
+
 @media(max-width:760px) {
   .case-story { --body-size:17px }
   .case-story .story-plates { grid-template-columns:1fr }

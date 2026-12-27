@@ -12,7 +12,7 @@ const rank = (slug: string) => priority.includes(slug) ? priority.indexOf(slug) 
 export function catalog(locale: Locale) {
   return projects.map(p => ({
     slug: p.slug, title: p.title[locale],
-    group: categories[p.slug] ?? "visual", cover: p.cover,
+    group: categories[p.slug] ?? "visual", cover: p.cover, detailCover: p.detailCover,
     video: p.gameItems?.find(item => item.video)?.video?.src,
     href: `/${locale}/projects/${p.slug}/`,
   })).sort((a,b) => rank(a.slug) - rank(b.slug));

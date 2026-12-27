@@ -101,7 +101,7 @@ export default async function ProjectPage({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={project.cover}
+                    src={project.detailCover ?? project.cover}
                     alt=""
                     className="h-full w-full object-cover object-center opacity-[0.17] blur-[1px] grayscale-[35%]"
                   />

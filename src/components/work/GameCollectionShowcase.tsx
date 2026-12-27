@@ -89,14 +89,12 @@ function MetricGrid({
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-80px" }}
-      className="mt-8 grid gap-3 sm:grid-cols-3"
+      className="game-metrics mt-8 grid gap-3 sm:grid-cols-3"
     >
       {metrics.map((metric) => (
         <motion.div
           key={`${metric.value[locale]}-${metric.label[locale]}`}
           variants={itemVariants}
-          whileHover={{ y: -4, scale: 1.015 }}
-          transition={{ duration: 0.2 }}
           className="border border-line bg-bg px-4 py-5"
         >
           <p className="display text-3xl text-accent sm:text-4xl">
@@ -127,21 +125,10 @@ function GameVideoPlayer({
     <motion.div
       initial={{ opacity: 0, y: 28, rotate: 1.5 }}
       whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-      whileHover={{
-        y: -8,
-        boxShadow: "0 26px 70px rgba(25,255,231,0.18)",
-      }}
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.65, ease: EASE }}
-      className="group relative mx-auto w-full max-w-[420px] overflow-hidden rounded-[28px] border border-line bg-black p-2 shadow-2xl"
+      className="relative mx-auto w-full max-w-[420px] overflow-hidden rounded-[28px] border border-line bg-black p-2"
     >
-      <div
-        className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        aria-hidden
-      >
-        <div className="absolute inset-0 rounded-[28px] ring-1 ring-accent/50" />
-        <div className="absolute inset-x-3 top-3 h-px bg-accent/60" />
-      </div>
       <video
         controls
         playsInline
@@ -167,58 +154,25 @@ function SocialProofGallery({
   socialProof: SocialProof;
 }) {
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-80px" }}
-      variants={staggerVariants}
-      className="mt-10"
-    >
-      <motion.span
-        variants={itemVariants}
-        className="block font-sans text-xs uppercase tracking-wider text-muted"
-      >
-        {socialProof.eyebrow[locale]}
-      </motion.span>
-      <motion.h3 variants={itemVariants} className="display mt-2 text-xl sm:text-3xl">
-        {socialProof.heading[locale]}
-      </motion.h3>
-      <motion.p
-        variants={itemVariants}
-        className="mt-3 text-sm leading-relaxed text-muted sm:text-base"
-      >
-        {socialProof.body[locale]}
-      </motion.p>
-
-      <div className="mt-6 columns-1 gap-4 sm:columns-2">
-        {socialProof.images.map((image, index) => (
-          <motion.div
+    <div className="game-feedback mt-10">
+      <header>
+        <h3 className="display mt-2 text-xl sm:text-3xl">{socialProof.heading[locale]}</h3>
+        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{socialProof.body[locale]}</p>
+      </header>
+      <div className="feedback-images mt-6 columns-1 gap-4 sm:columns-2">
+        {socialProof.images.map(image => (
+          <Image
             key={image.src}
-            variants={{
-              hidden: { opacity: 0, y: 38, rotate: index % 2 === 0 ? -1.5 : 1.5 },
-              show: {
-                opacity: 1,
-                y: 0,
-                rotate: 0,
-                transition: { duration: 0.62, ease: EASE },
-              },
-            }}
-            whileHover={{ y: -8, rotate: index % 2 === 0 ? -0.8 : 0.8 }}
-            className="mb-4 break-inside-avoid overflow-hidden border border-line bg-bg"
-          >
-            <Image
-              src={image.src}
-              alt={image.alt[locale]}
-              width={image.width}
-              height={image.height}
-              sizes="(max-width: 639px) 100vw, 360px"
-              className="h-auto w-full"
-              unoptimized
-            />
-          </motion.div>
+            src={image.src}
+            alt={image.alt[locale]}
+            width={image.width}
+            height={image.height}
+            className="mb-4 h-auto w-full break-inside-avoid border border-line"
+            unoptimized
+          />
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -277,18 +231,21 @@ export function GameCollectionShowcase({
 
   if (editorial) return items.map(item => (
     <section key={item.title.en}>
-      <div className="story-row story-copy">
-        <h2>{item.title[locale]}</h2>
-        {item.description[locale].map(text => <p key={text}>{text}</p>)}
-        {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer">
-          {locale === "zh" ? "体验游戏" : "Play the game"} ↗
-        </a>}
-      </div>
-      {item.video && <div className="story-stage"><GameVideoPlayer locale={locale} video={item.video} /></div>}
-      <div className="story-results">
+      <div className="game-summary">
+        {(item.gameplay || item.description[locale][0]) && (
+          <div className="story-copy">
+            {item.gameplay && <h2>{item.gameplay.heading[locale]}</h2>}
+            <p>{item.gameplay?.body[locale] ?? item.description[locale][0]}</p>
+          </div>
+        )}
+        {item.video && <div className="story-stage"><GameVideoPlayer locale={locale} video={item.video} /></div>}
         {item.metrics?.length ? <MetricGrid locale={locale} metrics={item.metrics} /> : null}
-        {item.socialProof && <SocialProofGallery locale={locale} socialProof={item.socialProof} />}
       </div>
+      {item.socialProof && (
+        <div className="story-results">
+          <SocialProofGallery locale={locale} socialProof={item.socialProof} />
+        </div>
+      )}
     </section>
   ));
 

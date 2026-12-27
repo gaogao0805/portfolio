@@ -131,6 +131,19 @@ body .case-study[data-project="shipped-app"] {
 .case-overview p { font-size:clamp(16px,1.17vw,25px); line-height:1.5; text-wrap:pretty }
 .case-overview p + p { margin-top:.75em }
 .case-media { margin-bottom:clamp(36px,5vw,108px) }
+.work-entry .cover-pair, .case-media .cover-pair {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(4px,.7vw,14px);
+  aspect-ratio:auto;
+  background:transparent;
+}
+.work-entry .cover-pair img, .case-media .cover-pair img {
+  aspect-ratio:2400/1792;
+  height:auto;
+  max-height:none;
+}
+.work-entry:hover .cover-pair img { transform:none }
 .case-media img { aspect-ratio:2.25; height:auto; max-height:65svh }
 .case-end small { font-size:clamp(14px,1.3vw,24px); font-weight:450; letter-spacing:0; margin-bottom:.65em }
 .case-overview a { display:inline-block; margin-top:1.5em }

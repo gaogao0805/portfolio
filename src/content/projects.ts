@@ -52,6 +52,7 @@ export type ProjectSocialProof = {
 
 export type ProjectGameItem = {
   title: LocalizedText;
+  gameplay?: { heading: LocalizedText; body: LocalizedText };
   subtitle?: LocalizedText;
   description: LocalizedList;
   role: LocalizedText;
@@ -71,6 +72,7 @@ export type Project = {
   gradient: string;
   /** 卡片封面图片，优先于 gradient */
   cover?: string;
+  detailCover?: string;
   /** 封面明暗：浅底封面用 dark（角标/年份用黑字）；深底封面省略即可（默认白字） */
   coverTone?: "dark" | "light";
   /** App 图标（详情页头部展示，如 /images/ready-logo.svg） */
@@ -223,7 +225,8 @@ const allProjects: Project[] = [
   {
     slug: "shipped-game",
     year: "2026",
-    cover: "/images/game-cover.jpg",
+    cover: "/images/goose-fortune-list.png",
+    detailCover: "/images/goose-fortune-detail.png",
     coverTone: "light",
     gradient: "linear-gradient(135deg,#FF7A45 0%,#FFD645 100%)",
     glyph: "🦆",
@@ -260,6 +263,13 @@ const allProjects: Project[] = [
         subtitle: {
           zh: "一天内完成制作的经营小游戏",
           en: "A management mini game built in one day",
+        },
+        gameplay: {
+          heading: { zh: "给鹅腿，还是给鸭腿？", en: "Goose or duck?" },
+          body: {
+            zh: "一位有 5 万粉丝的校园博主来买鹅腿。卖真鹅腿要亏 5 元，拿鸭腿冒充能赚 10 元，却要冒着被识破的风险。",
+            en: "A campus blogger with 50,000 followers orders a goose leg. Serve the real thing and lose ¥5, or pass off a duck leg for a ¥10 profit and risk getting caught.",
+          },
         },
         description: {
           zh: [
@@ -317,9 +327,9 @@ const allProjects: Project[] = [
         ],
         socialProof: {
           eyebrow: { zh: "上线反馈", en: "Launch feedback" },
-          heading: { zh: "小红书上的自发讨论", en: "Organic discussion on RedNote" },
+          heading: { zh: "小红书上的玩家讨论", en: "Organic discussion on RedNote" },
           body: {
-            zh: "上线后，玩家围绕关卡、剧情梗和角色素材发起讨论，不少评论反馈游戏有传播性和可玩性。",
+            zh: "大家分享通关攻略、聊剧情梗，也用游戏角色做二创。",
             en: "After launch, players discussed levels, story jokes, and character assets, with comments showing that the game had shareability and replay appeal.",
           },
           images: [

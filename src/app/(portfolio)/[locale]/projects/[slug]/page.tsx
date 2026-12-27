@@ -3,6 +3,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
 import { getProject, projects } from "@/content/projects";
 import { ProjectContent } from "@/components/work/ProjectContent";
+import { CoverPair } from "../CoverPair";
 import { catalog } from "../catalog";
 import "@/app/globals.css";
 import "../projects.css";
@@ -72,7 +73,9 @@ export default async function CaseStudy({params}:Props) {
       </div>
     </header>
     <div className="case-media">
-      <img src={item.cover} alt={item.title} />
+      {item.cover && item.detailCover
+        ? <CoverPair left={item.cover} right={item.detailCover} title={item.title} />
+        : <img src={item.cover} alt={item.title} />}
     </div>
     <article className="case-story overflow-x-clip">
       <ProjectContent project={project} locale={locale} editorial/>

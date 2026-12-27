@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CoverPair } from "./CoverPair";
 import type { Entry } from "./catalog";
 
 export function Gallery({ items }: { items: Entry[] }) {
@@ -41,11 +42,15 @@ export function Gallery({ items }: { items: Entry[] }) {
       <div className="work-entries" ref={grid}>
         {items.map(item => (
           <a className="work-entry" key={item.slug} href={item.href} data-group={item.group}>
-            <div>
-              {item.video
-                ? <video src={item.video} poster={item.cover} autoPlay muted loop playsInline />
-                : <img src={item.cover} alt="" />}
-            </div>
+            {item.cover && item.detailCover ? (
+              <CoverPair left={item.cover} right={item.detailCover} />
+            ) : (
+              <div>
+                {item.video
+                  ? <video src={item.video} poster={item.cover} autoPlay muted loop playsInline />
+                  : <img src={item.cover} alt="" />}
+              </div>
+            )}
             <small>{item.group}</small>
             <span>{item.title}</span>
           </a>
