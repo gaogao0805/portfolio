@@ -223,16 +223,19 @@ function SocialProofGallery({
 }
 
 export function GameCollectionShowcase({
+  editorial,
   locale,
   items,
 }: {
   locale: Locale;
+  editorial?: boolean;
   items: ProjectGameItem[];
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const itemRefs = useRef<Array<HTMLElement | null>>([]);
 
   useEffect(() => {
+    if (editorial) return;
     const updateActiveItem = () => {
       const marker = Math.max(120, Math.min(window.innerHeight - 120, window.innerHeight * 0.35));
       let nextIndex = 0;
@@ -262,7 +265,7 @@ export function GameCollectionShowcase({
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
     };
-  }, [items.length]);
+  }, [items.length, editorial]);
 
   const jumpTo = (index: number) => {
     itemRefs.current[index]?.scrollIntoView({
@@ -272,6 +275,23 @@ export function GameCollectionShowcase({
   };
   const activeItemIsLight = items[activeIndex]?.theme === "light";
 
+  if (editorial) return items.map(item => (
+    <section key={item.title.en}>
+      <div className="story-row story-copy">
+        <h2>{item.title[locale]}</h2>
+        {item.description[locale].map(text => <p key={text}>{text}</p>)}
+        {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer">
+          {locale === "zh" ? "体验游戏" : "Play the game"} ↗
+        </a>}
+      </div>
+      {item.video && <div className="story-stage"><GameVideoPlayer locale={locale} video={item.video} /></div>}
+      <div className="story-results">
+        {item.metrics?.length ? <MetricGrid locale={locale} metrics={item.metrics} /> : null}
+        {item.socialProof && <SocialProofGallery locale={locale} socialProof={item.socialProof} />}
+      </div>
+    </section>
+  ));
+
   return (
     <section className="bg-bg">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
@@ -280,7 +300,7 @@ export function GameCollectionShowcase({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.55, ease: EASE }}
-          className="max-w-2xl"
+          className="case-copy max-w-2xl"
         >
           <span className="font-sans text-xs uppercase tracking-wider text-muted">
             {locale === "zh" ? "游戏案例" : "Game cases"}

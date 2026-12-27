@@ -779,7 +779,7 @@ export function CyberGameComponents({ locale }: { locale: Locale }) {
   return (
     <section data-nav-theme="light" className="theme-light bg-bg-gray">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-24">
-        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-12">
+        <div className="story-row story-copy grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-12">
           <div className="max-w-[260px]">
             <p className="kicker">{isZh ? "GAME COMPONENTS" : "GAME COMPONENTS"}</p>
             <h2 className="display mt-4 max-w-[10ch] text-3xl leading-[1.15] sm:text-5xl">
@@ -793,7 +793,7 @@ export function CyberGameComponents({ locale }: { locale: Locale }) {
           </p>
         </div>
 
-        <div className="mt-10 border-t border-line pt-8 sm:mt-16 sm:pt-10">
+        <div className="story-deck mt-10 border-t border-line pt-8 sm:mt-16 sm:pt-10">
           <div className="flex flex-wrap items-end justify-between gap-4 sm:gap-6">
             <div>
               <span className="font-sans text-xs text-muted">01</span>

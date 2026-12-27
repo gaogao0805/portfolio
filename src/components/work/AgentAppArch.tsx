@@ -1,16 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import styles from "./AgentAppArch.module.css";
+import { createContext, useContext, useState } from "react";
 import { motion } from "motion/react";
 import type { Locale } from "@/i18n/config";
-
-/**
- * 产品架构三连屏（叙事节奏：过渡提问 → 三层思路 → 完整框架图）。
- * 框架图内容来自 frontend-app-demo 的真实导航结构（AppNavigator.tsx）：
- * 3 个主 Tab（首页/消息/我的）+ 各栈页面。
- * 三层卡与路径全图联动：悬停/点按卡片，在地图中定位对应层
- * （入口层=三个 Tab 列，匹配层=委托动线节点，支撑层=简历与隐私节点）。
- */
 
 const SYSTEM_FONT =
   "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif";
@@ -18,9 +11,6 @@ const SYSTEM_FONT =
 const PRIMARY = "#008B68";
 const PRIMARY_ACTIVE = "#02A87E";
 const PRIMARY_SOFT = "#6FCDAE";
-const PRIMARY_BG_LIGHT = "#EBFAF5";
-const TRUNK = "#9ADAC3";
-const TEXT_TERTIARY = "#BBC1C9";
 
 /* ================= ⓪ 背景引子：现状 ================= */
 
@@ -105,7 +95,7 @@ const VOICE_ROWS: [string, string, "dark" | "mint"][][] = [
 
 /** 弹幕行：无缝横向滚动，偶数行反向；左右边缘渐隐不截断 */
 function DanmakuRow({ items, duration, reverse }: { items: [string, string, "dark" | "mint"][]; duration: number; reverse?: boolean }) {
-  const row = [...items, ...items];
+  const row = [...items, ...items, ...items, ...items];
   return (
     <div
       className="overflow-hidden py-1.5"
@@ -115,12 +105,12 @@ function DanmakuRow({ items, duration, reverse }: { items: [string, string, "dar
       }}
     >
       <motion.div
-        className="flex w-max items-center gap-4"
-        animate={{ x: reverse ? ["-50%", "0%"] : ["0%", "-50%"] }}
+        className="flex w-max items-center gap-4 pr-4 motion-reduce:transform-none!"
+        animate={{ x: reverse ? ["-25%", "0%"] : ["0%", "-25%"] }}
         transition={{ duration, repeat: Infinity, ease: "linear" }}
       >
         {row.map(([text, emoji, tone], i) => (
-          <span key={i} className="flex items-center gap-2">
+          <span key={i} aria-hidden={i >= items.length} className="flex items-center gap-2">
             <span
               className="whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-medium"
               style={
@@ -158,6 +148,7 @@ function BeatStatus({ isZh }: { isZh: boolean }) {
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
         {/* 标题 */}
         <motion.div
+          className="case-copy"
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, margin: "-100px" }}
@@ -190,7 +181,7 @@ function BeatStatus({ isZh }: { isZh: boolean }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, margin: "-80px" }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-14"
+          className="case-copy mt-14"
         >
           <p className="max-w-none text-[20px] font-bold leading-snug text-[#1a1a1a] sm:text-[26px]">
             {isZh
@@ -211,6 +202,37 @@ function BeatStatus({ isZh }: { isZh: boolean }) {
 
 /* ================= ① 深色过渡页 ================= */
 
+const EN_VOICES: typeof VOICE_ROWS = [
+  [
+    ["50 applications, no replies", "😮‍💨", "dark"],
+    ["300 résumés to read today", "😵‍💫", "mint"],
+    ["I meet every requirement. Still nothing.", "😤", "dark"],
+    ["Two weeks, no applicants", "🥲", "mint"],
+    ["Who’s reading my résumé?", "🫠", "dark"],
+  ],
+  [
+    ["Left on read again", "😩", "mint"],
+    ["Where are the right candidates?", "🧐", "dark"],
+    ["All those applications and nothing back", "😅", "dark"],
+    ["How much of this résumé can I trust?", "🙄", "mint"],
+    ["Another interview no-show", "😮‍💨", "dark"],
+  ],
+];
+
+export function AgentMatchIntro({ locale }: { locale: Locale }) {
+  const isZh = locale === "zh";
+  const rows = isZh ? VOICE_ROWS : EN_VOICES;
+  return (
+    <div className={styles.intro}>
+      <div className={styles.voices}>
+        <DanmakuRow items={rows[0]} duration={42} />
+        <DanmakuRow items={rows[1]} duration={52} reverse />
+      </div>
+      <BeatIntro isZh={isZh} />
+    </div>
+  );
+}
+
 function BeatIntro({ isZh }: { isZh: boolean }) {
   return (
     <section
@@ -227,234 +249,38 @@ function BeatIntro({ isZh }: { isZh: boolean }) {
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="absolute inset-0 bg-black/60" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-4 py-24 text-center sm:px-8 sm:py-36">
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, margin: "-100px" }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="text-xs uppercase tracking-[0.3em] text-white/60"
-        >
-          {isZh ? "Core Question · 核心设问" : "Core Question"}
-        </motion.p>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, margin: "-100px" }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
-          className="mx-auto mt-5 max-w-3xl text-3xl font-bold leading-snug text-white sm:text-5xl sm:leading-snug"
+      <div className="relative mx-auto max-w-6xl py-16 text-center sm:py-36">
+        <p
+          className="mx-auto max-w-3xl text-[clamp(20px,6vw,30px)] font-bold leading-snug text-white sm:text-5xl sm:leading-snug"
         >
           {isZh ? (
             <>
-              那么，一个 App，
+              一个 App，
               <br />
               怎么装下<span style={{ color: PRIMARY_SOFT }}>求职</span>和
               <span style={{ color: PRIMARY_SOFT }}>招聘</span>两个世界？
             </>
           ) : (
             <>
-              So — how does one app
+              How does one app
               <br />
               hold <span style={{ color: PRIMARY_SOFT }}>job-seeking</span> and{" "}
               <span style={{ color: PRIMARY_SOFT }}>hiring</span> at once?
             </>
           )}
-        </motion.p>
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, margin: "-100px" }}
-          transition={{ duration: 0.5, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto mt-7 max-w-2xl text-sm leading-relaxed sm:text-base"
+        </p>
+        <p
+          className="mx-auto mt-7 max-w-2xl text-balance px-5 text-sm leading-relaxed sm:text-base"
           style={{ color: "rgba(255,255,255,0.7)" }}
         >
           {isZh
-            ? "就绪允许你同时身为求职者和招聘者——两种身份完全隔离，互不干扰。"
-            : "Ready lets you be a job seeker and a recruiter at once — two identities fully isolated from each other."}
-        </motion.p>
+            ? "切换身份时，经纪人、委托和消息也随之切换，双方记录互不影响。"
+            : "Each role has its own agents, requests and conversations."}
+        </p>
       </div>
     </section>
   );
 }
-
-/* ================= ② 三层方向卡（与路径全图联动） ================= */
-
-const LAYERS = [
-  {
-    num: "1",
-    zh: "入口层",
-    en: "ENTRY",
-    descZh: "三个 Tab 装下两个身份：首页看机会、消息接进展、我的管简历和岗位，求职招聘共用一套骨架。",
-    descEn: "Three tabs, two identities: Home for opportunities, Messages for progress, Profile for resume & jobs — one skeleton for both sides.",
-    footZh: "对应下方：三个 Tab 入口",
-    footEn: "Maps to: the three tab columns",
-  },
-  {
-    num: "2",
-    zh: "匹配层",
-    en: "MATCHING",
-    descZh: "委托是核心动线：创建 → 问卷评估 → 授权简历 → 经纪人寻访 → 复核撮合，两端在这里交汇。",
-    descEn: "The delegate flow is the spine: create → evaluate → authorize → scout → review. Both sides meet here.",
-    footZh: "对应下方：绿色委托动线",
-    footEn: "Maps to: the delegate flow",
-  },
-  {
-    num: "3",
-    zh: "支撑层",
-    en: "FOUNDATION",
-    descZh: "在线简历与匿名体系托底：可编辑、可匿名、可授权，隐私设置贯穿所有流程。",
-    descEn: "The online resume and anonymity system back everything: editable, maskable, authorizable — privacy runs through every flow.",
-    footZh: "对应下方：简历与隐私节点",
-    footEn: "Maps to: resume & privacy nodes",
-  },
-];
-
-function LayerCard({
-  l,
-  active,
-  dimmed,
-  isZh,
-  onToggle,
-}: {
-  l: (typeof LAYERS)[number];
-  active: boolean;
-  dimmed: boolean;
-  isZh: boolean;
-  onToggle: () => void;
-}) {
-  const [hover, setHover] = useState(false);
-  const hoverable = hover && !dimmed && !active;
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-pressed={active}
-      onClick={onToggle}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onToggle();
-        }
-      }}
-      className="relative h-full cursor-pointer select-none rounded-2xl border bg-white p-6 transition-all duration-300"
-      style={{
-        borderColor: active ? PRIMARY_ACTIVE : hoverable ? "#BFE9DA" : "#E7ECF0",
-        boxShadow: active
-          ? "0 22px 48px rgba(2,168,126,0.22)"
-          : hoverable
-            ? "0 10px 24px rgba(16,24,40,0.08)"
-            : "0 1px 3px rgba(16,24,40,0.05)",
-        transform: active ? "translateY(-4px)" : hoverable ? "translateY(-2px)" : "none",
-        opacity: dimmed ? 0.45 : 1,
-      }}
-    >
-      <div className="flex items-start justify-between">
-        <div>
-          <p
-            className="text-[20px] font-bold transition-colors duration-300"
-            style={{ color: active ? PRIMARY : "#000000" }}
-          >
-            {l.zh}
-          </p>
-          <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[1.5px]" style={{ color: TEXT_TERTIARY }}>
-            {l.en}
-          </p>
-        </div>
-        <span
-          className="text-[46px] font-bold leading-none transition-transform duration-300"
-          style={{
-            backgroundImage: "linear-gradient(135deg, #8FEACC, #02A87E)",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            color: "transparent",
-            transform: active ? "scale(1.14)" : "none",
-            transformOrigin: "top right",
-          }}
-        >
-          {l.num}
-        </span>
-      </div>
-      <div className="my-4 border-t border-dashed" style={{ borderColor: "#DDE2E8" }} />
-      <p className="text-[13px] leading-relaxed" style={{ color: "#4B5563" }}>
-        {isZh ? l.descZh : l.descEn}
-      </p>
-      <p
-        className="mt-3 flex items-center gap-1.5 text-[11px] transition-colors duration-300"
-        style={{ color: active ? PRIMARY_ACTIVE : "#9EA7B3" }}
-      >
-        <span
-          aria-hidden
-          className="inline-block transition-transform duration-300"
-          style={{ transform: active ? "translateX(2px)" : "none" }}
-        >
-          →
-        </span>
-        {isZh ? l.footZh : l.footEn}
-      </p>
-    </div>
-  );
-}
-
-function BeatLayers({
-  isZh,
-  activeLayer,
-  onActive,
-}: {
-  isZh: boolean;
-  activeLayer: number;
-  onActive: (layer: number) => void;
-}) {
-  return (
-    <>
-      <motion.h2
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, margin: "-100px" }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="display text-3xl leading-[1.15] sm:text-5xl"
-      >
-        {isZh ? "三层，撑起一个 App" : "Three layers, one app"}
-      </motion.h2>
-
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
-        {LAYERS.map((l, i) => {
-          const id = i + 1;
-          return (
-            <motion.div
-              key={l.num}
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, margin: "-80px" }}
-              transition={{ duration: 0.55, delay: 0.1 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full"
-            >
-              <LayerCard
-                l={l}
-                isZh={isZh}
-                active={activeLayer === id}
-                dimmed={activeLayer !== 0 && activeLayer !== id}
-                onToggle={() => onActive(activeLayer === id ? 0 : id)}
-              />
-            </motion.div>
-          );
-        })}
-      </div>
-
-      <div className="mb-5 mt-10 flex items-center gap-2">
-        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: PRIMARY_ACTIVE }} />
-        <p className="text-[12px]" style={{ color: "#9EA7B3" }}>
-          {isZh
-            ? "点击上方卡片，在路径全图中定位这一层；再次点击取消"
-            : "Click a card above to locate that layer in the map; click again to clear"}
-        </p>
-      </div>
-    </>
-  );
-}
-
-/* ================= ③ 路径思维导图（来自代码级导航分析） ================= */
 
 /* 真实 Tab 图标（frontend-app-demo: src/icons/HomeIcon.svg / ChatIcon.svg / UserIcon.svg，描边色换成主题绿） */
 const HomeTabIcon = ({ color = PRIMARY }: { color?: string }) => (
@@ -492,158 +318,83 @@ const UserTabIcon = ({ color = PRIMARY }: { color?: string }) => (
 
 interface MNode {
   name: string;
-  note?: string;
-  hot?: boolean;
-  /** 所属架构层：2=匹配层 3=支撑层（入口层由树的深度推导，无需标注）；子节点自动继承 */
-  layer?: number;
+  en: string;
+  demo?: "home" | "review" | "chat" | "picker" | "privacy" | "interview";
   children?: MNode[];
 }
 
-/** 首页 Tab：入口均来自 HomeScreen（委托区/精选/推荐区） */
+// Show the main destinations under each tab, without individual controls or form fields.
 const HOME_FLOWS: MNode[] = [
   {
-    name: "委托卡 / 「+」新建",
-    note: "委托区",
-    layer: 2,
+    name: "我的委托", en: "Requests", demo: "home",
     children: [
-      {
-        name: "创建委托",
-        children: [
-          { name: "意向城市 → 意向职位 → 期望薪资", note: "求职委托" },
-          { name: "授权委托" },
-          {
-            name: "委托详情",
-            hot: true,
-            children: [
-              { name: "评估 → 经纪人笔记" },
-              {
-                name: "新增人才 / 人才总览",
-                children: [
-                  {
-                    name: "候选人详情",
-                    hot: true,
-                    children: [{ name: "去沟通", note: "→ 消息 Tab" }],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
+      { name: "求职委托", en: "Job search" },
+      { name: "招聘委托", en: "Hiring", children: [
+        { name: "候选人复核", en: "Candidate review", demo: "review" },
+      ] },
     ],
   },
-  { name: "委托区「更多」", children: [{ name: "全部委托" }] },
   {
-    name: "精选岗位卡",
-    children: [{ name: "岗位详情", children: [{ name: "公司详情" }, { name: "投递进度" }] }],
+    name: "推荐岗位", en: "Recommended jobs",
+    children: [{ name: "岗位详情", en: "Job details" }, { name: "投递进度", en: "Application status" }],
   },
-  { name: "人才行情报告", note: "B端", children: [{ name: "候选人详情" }] },
-  { name: "性格测试卡", children: [{ name: "性格测试流程" }] },
-  { name: "天降来信 / 运营卡", children: [{ name: "H5 活动页" }] },
+  { name: "人才行情", en: "Talent market" },
 ];
 
-/** 消息 Tab：两类会话 + 新建（ConversationsListScreen） */
 const CHAT_FLOWS: MNode[] = [
-  { name: "经纪人 AI 会话", layer: 2, children: [{ name: "AI 对话", hot: true }] },
   {
-    name: "人与人会话",
-    layer: 2,
-    children: [{ name: "对话", children: [{ name: "对方主页" }, { name: "岗位详情" }] }],
-  },
-  { name: "「+」新建会话", layer: 2, children: [{ name: "选择经纪人 → AI 对话" }] },
-];
-
-/** 我的 Tab：经纪人卡 / 宫格 / 资料库（ProfileScreen） */
-const PROFILE_FLOWS: MNode[] = [
-  {
-    name: "经纪人卡（C/B）",
-    layer: 2,
+    name: "经纪人会话", en: "Agent conversations",
     children: [
-      {
-        name: "经纪人详情",
-        children: [{ name: "「切换」→ 经纪人选择", hot: true, note: "转盘；新手流程也由此进" }],
-      },
-      { name: "「对话」→ AI 对话" },
+      { name: "AI 对话", en: "AI chat", demo: "chat" },
+      { name: "语音访谈", en: "Voice interview", demo: "interview" },
     ],
   },
-  { name: "求职期望", layer: 2, children: [{ name: "期望详情 → 开启委托", note: "→ 授权委托" }] },
   {
-    name: "岗位管理",
-    note: "B端",
-    children: [{ name: "岗位详情 → 岗位编辑" }, { name: "发布新岗位 → 发布流程" }],
+    name: "求职招聘沟通", en: "Direct messages",
+    children: [{ name: "对方主页", en: "Contact profile" }, { name: "相关岗位", en: "Related job" }],
   },
-  {
-    name: "我的资料库",
-    layer: 3,
-    children: [{ name: "附件管理 → 在线简历", hot: true, note: "含「对外展示」匿名切换" }],
-  },
-  { name: "对外资料包", layer: 3 },
-  { name: "已投递岗位" },
-  { name: "头像 / 齿轮", layer: 3, children: [{ name: "个人信息 / 设置（账号·屏蔽·隐私）" }] },
 ];
 
-function MTreeNode({
-  node,
-  depth,
-  inheritedLayer,
-  activeLayer,
-}: {
-  node: MNode;
-  depth: number;
-  inheritedLayer?: number;
-  activeLayer: number;
-}) {
-  const effLayer = node.layer ?? inheritedLayer;
-  let dim = false;
-  let emphasized = false;
-  if (activeLayer === 1) {
-    dim = depth > 0;
-    emphasized = depth === 0;
-  } else if (activeLayer === 2 || activeLayer === 3) {
-    dim = effLayer !== activeLayer;
-    emphasized = effLayer === activeLayer;
-  }
+const PROFILE_FLOWS: MNode[] = [
+  { name: "我的经纪人", en: "My agent", demo: "picker" },
+  { name: "求职期望", en: "Job preferences" },
+  { name: "岗位管理", en: "Job management" },
+  {
+    name: "资料库", en: "Documents",
+    children: [
+      { name: "在线简历", en: "Résumé" },
+      { name: "简历可见范围", en: "Résumé visibility", demo: "privacy" },
+    ],
+  },
+  { name: "账号与隐私", en: "Account & privacy" },
+];
+
+const BranchContext = createContext<{
+  isZh: boolean;
+  selected: MNode | null;
+  select: (node: MNode | null) => void;
+}>({ isZh: true, selected: null, select: () => {} });
+
+function MTreeNode({ node }: { node: MNode }) {
+  const { isZh, selected, select } = useContext(BranchContext);
+  const label = isZh ? node.name : node.en;
   return (
-    <div>
-      <div
-        className="flex items-center gap-1.5 py-[3px] transition-opacity duration-300"
-        style={{ opacity: dim ? 0.15 : 1 }}
-      >
-        <span className="h-px w-2 shrink-0" style={{ backgroundColor: TRUNK }} />
-        <span
-          className="whitespace-nowrap rounded-lg px-2.5 py-1 text-[12px] transition-all duration-300"
-          style={
-            node.hot
-              ? { backgroundColor: PRIMARY_ACTIVE, color: "#FFFFFF", fontWeight: 500 }
-              : emphasized
-                ? {
-                    backgroundColor: PRIMARY_BG_LIGHT,
-                    border: `1px solid ${PRIMARY_ACTIVE}`,
-                    color: "#0B5B47",
-                    fontWeight: 500,
-                    boxShadow: "0 2px 10px rgba(2,168,126,0.18)",
-                  }
-                : { backgroundColor: "#FFFFFF", border: "1px solid #E5E7EB", color: "#1a1a1a" }
-          }
-        >
-          {node.name}
-        </span>
-        {node.note && (
-          <span className="text-[10px] leading-tight" style={{ color: "#9EA7B3" }}>
-            {node.note}
-          </span>
+    <div className={styles.branch}>
+      <div className={styles.row}>
+        {node.demo ? (
+          <a className={styles.node} href={`#agent-${node.demo}`}>{label}</a>
+        ) : (
+          <button type="button" className={styles.node}
+            aria-pressed={selected === node}
+            onClick={() => select(selected === node ? null : node)}>
+            {label}
+          </button>
         )}
       </div>
       {node.children && (
-        <div className="ml-[5px] border-l border-dashed pl-2.5" style={{ borderColor: TRUNK }}>
+        <div className={styles.children}>
           {node.children.map((c) => (
-            <MTreeNode
-              key={c.name}
-              node={c}
-              depth={depth + 1}
-              inheritedLayer={effLayer}
-              activeLayer={activeLayer}
-            />
+            <MTreeNode key={c.name} node={c} />
           ))}
         </div>
       )}
@@ -651,145 +402,79 @@ function MTreeNode({
   );
 }
 
-function MindColumn({
-  tab,
-  en,
-  icon,
-  flows,
-  activeLayer,
-}: {
-  tab: string;
-  en: string;
-  icon: React.ReactNode;
-  flows: MNode[];
-  activeLayer: number;
-}) {
-  const colActive = activeLayer === 1;
-  const headDim = activeLayer === 2 || activeLayer === 3;
-  return (
-    <div
-      className="rounded-2xl border bg-white p-5 transition-all duration-300"
-      style={{
-        borderColor: colActive ? PRIMARY_ACTIVE : "#E7ECF0",
-        boxShadow: colActive
-          ? "0 20px 44px rgba(2,168,126,0.18)"
-          : "0 1px 2px rgba(16,24,40,0.04)",
-        transform: colActive ? "translateY(-4px)" : "none",
-      }}
-    >
-      <div
-        className="flex items-center gap-2.5 transition-opacity duration-300"
-        style={{ opacity: headDim ? 0.25 : 1 }}
-      >
-        <span
-          className="flex h-10 w-10 items-center justify-center rounded-xl border-[1.5px] bg-white"
-          style={{ borderColor: colActive ? PRIMARY_ACTIVE : PRIMARY_SOFT }}
-        >
-          {icon}
-        </span>
-        <div>
-          <p className="text-[15px] font-bold text-black">{tab}</p>
-          <p className="text-[10px] uppercase tracking-[1px]" style={{ color: TEXT_TERTIARY }}>
-            {en}
-          </p>
-        </div>
-      </div>
-      <div className="ml-[19px] mt-2 border-l border-dashed pl-3" style={{ borderColor: TRUNK }}>
-        {flows.map((f) => (
-          <MTreeNode key={f.name} node={f} depth={0} activeLayer={activeLayer} />
-        ))}
-      </div>
-    </div>
-  );
-}
+const TABS = [
+  {
+    zh: "首页", en: "Home", icon: HomeTabIcon, flows: HOME_FLOWS,
+    descZh: "发起求职或招聘委托，查看匹配结果。",
+    descEn: "Start a job search or hiring request and review matches.",
+  },
+  {
+    zh: "消息", en: "Messages", icon: ChatTabIcon, flows: CHAT_FLOWS,
+    descZh: "和经纪人聊需求，与对方直接沟通。",
+    descEn: "Tell your agent what you need and talk directly to a match.",
+  },
+  {
+    zh: "我的", en: "Profile", icon: UserTabIcon, flows: PROFILE_FLOWS,
+    descZh: "管理求职期望、岗位和简历可见范围。",
+    descEn: "Manage job preferences, openings and résumé visibility.",
+  },
+];
 
-const LAYER_NAMES_ZH = ["", "入口层", "匹配层", "支撑层"];
-const LAYER_NAMES_EN = ["", "Entry", "Matching", "Foundation"];
-
-function BeatTree({
-  isZh,
-  activeLayer,
-  onActive,
-}: {
-  isZh: boolean;
-  activeLayer: number;
-  onActive: (layer: number) => void;
-}) {
+function ArchitectureMap({ isZh }: { isZh: boolean }) {
+  const [selected, select] = useState<MNode | null>(null);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, margin: "-80px" }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="overflow-x-auto rounded-3xl"
-      style={{ backgroundColor: "#FBFBFB", border: "1px solid #EEF1F4" }}
-    >
-      <div className="min-w-[980px] px-8 py-8">
-        <div className="mb-6 flex items-baseline justify-between">
-          <p className="text-[15px] font-bold text-black">
-            {isZh ? "路径全图 · 从哪进，到哪去" : "Full map · every entry, every destination"}
-          </p>
-          <div className="flex items-center gap-4">
-            {activeLayer > 0 && (
-              <button
-                type="button"
-                onClick={() => onActive(0)}
-                className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-transform duration-200 hover:scale-[1.05]"
-                style={{
-                  backgroundColor: PRIMARY_BG_LIGHT,
-                  color: PRIMARY,
-                  border: `1px solid ${PRIMARY_SOFT}`,
-                }}
-              >
-                {isZh ? `已定位：${LAYER_NAMES_ZH[activeLayer]}` : `Focused: ${LAYER_NAMES_EN[activeLayer]}`}
-                <span aria-hidden>✕</span>
-              </button>
-            )}
-            <div className="flex items-center gap-6 text-[11px]" style={{ color: "#656D76" }}>
-              <span className="flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded" style={{ backgroundColor: PRIMARY_ACTIVE }} />
-                {isZh ? "下方有互动复刻" : "Recreated below"}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded border bg-white" style={{ borderColor: "#DDE2E8" }} />
-                {isZh ? "普通页面" : "Regular page"}
-              </span>
+    <BranchContext.Provider value={{ isZh, selected, select }}>
+      <div className={styles.map} onKeyDown={event => {
+        if (event.key === "Escape") select(null);
+      }}>
+        <div className={styles.diagram}>
+          {TABS.map(({ zh, en, icon: Icon, descZh, descEn, flows }) => (
+            <div key={en} className={styles.tree}>
+              <h3><Icon />{isZh ? zh : en}</h3>
+              <p>{isZh ? descZh : descEn}</p>
+              <div className={styles.roots}>
+                {flows.map(node => <MTreeNode key={node.name} node={node} />)}
+              </div>
             </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-5">
-          <MindColumn tab="首页" en="Home" icon={<HomeTabIcon />} flows={HOME_FLOWS} activeLayer={activeLayer} />
-          <MindColumn tab="消息" en="Messages" icon={<ChatTabIcon />} flows={CHAT_FLOWS} activeLayer={activeLayer} />
-          <MindColumn tab="我的" en="Profile" icon={<UserTabIcon />} flows={PROFILE_FLOWS} activeLayer={activeLayer} />
+          ))}
         </div>
       </div>
-    </motion.div>
+    </BranchContext.Provider>
   );
 }
 
-/* ================= ②+③ 合并板块：三层卡 + 路径全图 ================= */
-
-function BeatArchitecture({ isZh }: { isZh: boolean }) {
-  const [activeLayer, setActiveLayer] = useState(0);
+function BeatArchitecture({ isZh, editorial }: { isZh: boolean; editorial?: boolean }) {
   return (
     <section
       data-nav-theme="light"
       className="theme-light relative overflow-hidden"
-      style={{ background: "linear-gradient(180deg, #E9F8F1 0%, #FFFFFF 48%)", fontFamily: SYSTEM_FONT }}
+      style={{ background: editorial ? undefined : "linear-gradient(180deg, #E9F8F1 0%, #FFFFFF 48%)", fontFamily: SYSTEM_FONT }}
     >
-      {/* 顶部网点 */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-40"
-        style={{
-          backgroundImage: "radial-gradient(rgba(111,205,174,0.4) 1.2px, transparent 1.2px)",
-          backgroundSize: "14px 14px",
-          maskImage: "linear-gradient(180deg, black, transparent)",
-          WebkitMaskImage: "linear-gradient(180deg, black, transparent)",
-        }}
-      />
+      {!editorial && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-40"
+          style={{
+            backgroundImage: "radial-gradient(rgba(111,205,174,0.4) 1.2px, transparent 1.2px)",
+            backgroundSize: "14px 14px",
+            maskImage: "linear-gradient(180deg, black, transparent)",
+            WebkitMaskImage: "linear-gradient(180deg, black, transparent)",
+          }}
+        />
+      )}
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-24">
-        <BeatLayers isZh={isZh} activeLayer={activeLayer} onActive={setActiveLayer} />
-        <BeatTree isZh={isZh} activeLayer={activeLayer} onActive={setActiveLayer} />
+        <h2
+          id="product-map"
+          className="ready-heading scroll-mt-24 display text-3xl leading-[1.15] sm:text-5xl"
+        >
+          {isZh ? "产品架构" : "Product architecture"}
+        </h2>
+
+        {editorial && (
+          <p className="ready-premise">{isZh
+            ? "在「首页」发起委托，在「消息」沟通，在「我的」管理资料和隐私。"
+            : "Start a request in Home, chat in Messages, and manage your details and privacy in Profile."}</p>
+        )}
+        <ArchitectureMap isZh={isZh} />
       </div>
     </section>
   );
@@ -797,8 +482,9 @@ function BeatArchitecture({ isZh }: { isZh: boolean }) {
 
 /* ================= 区块 ================= */
 
-export function AgentAppArch({ locale }: { locale: Locale }) {
+export function AgentAppArch({ locale, editorial }: { locale: Locale; editorial?: boolean }) {
   const isZh = locale === "zh";
+  if (editorial) return <BeatArchitecture isZh={isZh} editorial />;
   return (
     <>
       <BeatBackground isZh={isZh} />

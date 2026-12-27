@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
+import { PrivacyPhone } from "./AgentPrivacyShowcase";
+import styles from "./ReviewDetails.module.css";
 import type { Locale } from "@/i18n/config";
 
 /**
@@ -155,6 +157,48 @@ function DynIcon({ color, bg, path }: { color: string; bg: string; path: string 
   );
 }
 
+function MatchNotice() {
+  return (
+    <div className="relative overflow-hidden rounded-xl border bg-white px-5 pb-2.5 pt-7 shadow-[0_8px_24px_rgba(0,0,0,0.14)]" style={{ borderColor: "rgba(255, 191, 89, 0.6)" }}>
+      {/* 右缘大四角星：径向渐变 + 柔化 + 呼吸（App StarDecoration） */}
+      <motion.div
+        className="pointer-events-none absolute right-1 top-1/2"
+        style={{ translateY: "-50%", filter: "blur(5px)" }}
+        animate={{ scale: [1, 1.12, 1], opacity: [0.85, 1, 0.85] }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <svg width="110" height="110" viewBox="0 0 20 20">
+          <defs>
+            <radialGradient id="starGold" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FFBF59" />
+              <stop offset="100%" stopColor="#FFF7C5" stopOpacity="0.3" />
+            </radialGradient>
+          </defs>
+          <path d="M10 0C10 7 13 10 20 10C13 10 10 13 10 20C10 13 7 10 0 10C7 10 10 7 10 0Z" fill="url(#starGold)" />
+        </svg>
+      </motion.div>
+      <div className="relative flex items-center">
+        <span className="mr-5 text-[40px] font-bold leading-[48px] tracking-[1.1px]" style={{ color: GOLD_NUM }}>
+          5
+        </span>
+        <div className="max-w-[62%]">
+          <p className="text-[19px] font-semibold leading-[25px] tracking-[0.5px] text-black">新增人才</p>
+          <p className="mt-1.5 text-[14px] leading-5" style={{ color: TEXT_SECONDARY }}>
+            为你找到 <span className="font-semibold">5</span> 位合适候选人，可以随时开聊
+          </p>
+        </div>
+      </div>
+      {/* 底部操作条：只有人才总览 */}
+      <div className="mt-4 flex h-7 items-center border-t" style={{ borderColor: "#F1F2F4" }}>
+        <span className="flex items-center gap-1.5 text-[13px] leading-5" style={{ color: TEXT_GRAY_MEDIUM }}>
+          <LayoutGridIcon />
+          人才总览
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function DelegateDetailPage() {
   return (
     <PhoneScreen topGradient="#FFE9D5">
@@ -180,43 +224,7 @@ function DelegateDetailPage() {
       <div className="relative">
         {/* ① SummaryCard：新增人才（浮在深色门板之上，纯橙色描边） */}
         <div className="relative z-30 mx-4 mt-4">
-          <div className="relative overflow-hidden rounded-xl border bg-white px-5 pb-2.5 pt-7 shadow-[0_8px_24px_rgba(0,0,0,0.14)]" style={{ borderColor: "rgba(255, 191, 89, 0.6)" }}>
-            {/* 右缘大四角星：径向渐变 + 柔化 + 呼吸（App StarDecoration） */}
-            <motion.div
-              className="pointer-events-none absolute right-1 top-1/2"
-              style={{ translateY: "-50%", filter: "blur(5px)" }}
-              animate={{ scale: [1, 1.12, 1], opacity: [0.85, 1, 0.85] }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <svg width="110" height="110" viewBox="0 0 20 20">
-                <defs>
-                  <radialGradient id="starGold" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#FFBF59" />
-                    <stop offset="100%" stopColor="#FFF7C5" stopOpacity="0.3" />
-                  </radialGradient>
-                </defs>
-                <path d="M10 0C10 7 13 10 20 10C13 10 10 13 10 20C10 13 7 10 0 10C7 10 10 7 10 0Z" fill="url(#starGold)" />
-              </svg>
-            </motion.div>
-            <div className="relative flex items-center">
-              <span className="mr-5 text-[40px] font-bold leading-[48px] tracking-[1.1px]" style={{ color: GOLD_NUM }}>
-                5
-              </span>
-              <div className="max-w-[62%]">
-                <p className="text-[19px] font-semibold leading-[25px] tracking-[0.5px] text-black">新增人才</p>
-                <p className="mt-1.5 text-[14px] leading-5" style={{ color: TEXT_SECONDARY }}>
-                  为你找到 <span className="font-semibold">5</span> 位合适候选人，可以随时开聊
-                </p>
-              </div>
-            </div>
-            {/* 底部操作条：只有人才总览 */}
-            <div className="mt-4 flex h-7 items-center border-t" style={{ borderColor: "#F1F2F4" }}>
-              <span className="flex items-center gap-1.5 text-[13px] leading-5" style={{ color: TEXT_GRAY_MEDIUM }}>
-                <LayoutGridIcon />
-                人才总览
-              </span>
-            </div>
-          </div>
+          <MatchNotice />
         </div>
 
         {/* ② 委托源卡「岗位信息」 */}
@@ -303,6 +311,97 @@ const TALENTS: {
   { name: "周先生", line1: "前端工程师 · 4年经验", line2: "快手 · 跨端基建", group: "reject" },
 ];
 
+const CARD_HOLD = 2050;
+const NOTICE_DELAY = 1650;
+
+function TalentCards({ preview = false, autoplay = false }: { preview?: boolean; autoplay?: boolean }) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !preview) return;
+
+    // Message previews make some cards taller. Center each pair at its natural height.
+    const cards = Array.from(list.children) as HTMLElement[];
+    const pairs = cards.slice(0, -1).map((card, i) => {
+      const next = cards[i + 1];
+      const height = next.offsetTop + next.offsetHeight - card.offsetTop;
+      const inset = Math.max(0, (list.clientHeight - height) / 2);
+      card.style.scrollMarginTop = `${inset}px`;
+      return { top: card.offsetTop - inset, inset };
+    });
+
+    let index = pairs.length - 1;
+    if (autoplay) list.scrollTop = pairs[index].top;
+    const crop = () => {
+      const y = list.scrollTop;
+      const pair = pairs.reduce((a, b) => Math.abs(a.top - y) < Math.abs(b.top - y) ? a : b);
+      list.style.clipPath = `inset(${Math.max(0, pair.inset - 6)}px 0)`;
+    };
+    crop();
+    list.addEventListener("scroll", crop);
+    const timer = autoplay ? setInterval(() => {
+      index -= 1;
+      list.scrollTo({ top: pairs[index].top, behavior: "smooth" });
+      if (index === 0) clearInterval(timer);
+    }, CARD_HOLD) : undefined;
+    return () => {
+      clearInterval(timer);
+      list.removeEventListener("scroll", crop);
+    };
+  }, [preview, autoplay]);
+
+  return (
+    <div ref={listRef} className={preview ? styles.list : "space-y-2.5 px-4"}>
+      {TALENTS.map((t, i) => (
+        <motion.div
+          key={t.name}
+          initial={preview ? false : { opacity: 0, y: 24, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ delay: i * 0.1, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-xl bg-white px-3.5 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.04)]"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[16px] font-semibold leading-[22px] text-black">{t.name}</p>
+              <p className="mt-0.5 truncate text-[14px] leading-5" style={{ color: "#656D76" }}>{t.line1}</p>
+              <p className="mt-0.5 truncate text-[14px] leading-5" style={{ color: TEXT_SECONDARY }}>{t.line2}</p>
+            </div>
+            {!t.message ? (
+              <button
+                disabled={preview}
+                type="button"
+                className="mt-0.5 flex h-[33px] shrink-0 items-center rounded-lg px-3.5 text-[14px] font-medium leading-5"
+                style={{ backgroundColor: "#EBFAF5", color: "#008B68" }}
+              >
+                去聊聊
+              </button>
+            ) : null}
+          </div>
+          {t.message ? (
+            <div className="mt-2 flex items-center gap-2 rounded-lg px-2.5 py-[7px]" style={{ backgroundColor: "#F8F9FA" }}>
+              <p className={`min-w-0 flex-1 text-[13px] leading-[19px] ${preview ? "" : "truncate"}`} style={{ color: "#4B5563" }}>
+                {t.message.text}
+              </p>
+              <span className="shrink-0 text-[11px] leading-4" style={{ color: "#AEB6C0" }}>
+                {t.message.time}
+              </span>
+              <button
+                disabled={preview}
+                type="button"
+                className="flex h-[33px] shrink-0 items-center rounded-lg px-3 text-[14px] font-medium leading-5"
+                style={{ backgroundColor: "#EBFAF5", color: "#008B68" }}
+              >
+                去回复
+              </button>
+            </div>
+          ) : null}
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 function TalentListPage() {
   return (
     <PhoneScreen topGradient="rgba(255,255,255,0)">
@@ -339,51 +438,7 @@ function TalentListPage() {
       </div>
 
       {/* 候选人卡：摘要 +（有消息时）单行「对方的话 + 时间 + 去回复」；无消息时去聊聊在右上 */}
-      <div className="space-y-2.5 px-4">
-        {TALENTS.map((t, i) => (
-          <motion.div
-            key={t.name}
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: i * 0.1, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-xl bg-white px-3.5 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.04)]"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-semibold leading-[22px] text-black">{t.name}</p>
-                <p className="mt-0.5 truncate text-[14px] leading-5" style={{ color: "#656D76" }}>{t.line1}</p>
-                <p className="mt-0.5 truncate text-[14px] leading-5" style={{ color: TEXT_SECONDARY }}>{t.line2}</p>
-              </div>
-              {!t.message ? (
-                <button
-                  type="button"
-                  className="mt-0.5 flex h-[33px] shrink-0 items-center rounded-lg px-3.5 text-[14px] font-medium leading-5"
-                  style={{ backgroundColor: "#EBFAF5", color: "#008B68" }}
-                >
-                  去聊聊
-                </button>
-              ) : null}
-            </div>
-            {t.message ? (
-              <div className="mt-2 flex items-center gap-2 rounded-lg px-2.5 py-[7px]" style={{ backgroundColor: "#F8F9FA" }}>
-                <p className="min-w-0 flex-1 truncate text-[13px] leading-[19px]" style={{ color: "#4B5563" }}>
-                  {t.message.text}
-                </p>
-                <span className="shrink-0 text-[11px] leading-4" style={{ color: "#AEB6C0" }}>
-                  {t.message.time}
-                </span>
-                <button
-                  type="button"
-                  className="flex h-[33px] shrink-0 items-center rounded-lg px-3 text-[14px] font-medium leading-5"
-                  style={{ backgroundColor: "#EBFAF5", color: "#008B68" }}
-                >
-                  去回复
-                </button>
-              </div>
-            ) : null}
-          </motion.div>
-        ))}
-      </div>
+      <TalentCards />
     </PhoneScreen>
   );
 }
@@ -400,6 +455,187 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 type ReviewAction = "chat" | "choosing" | "pending" | "reject";
+
+function ResumeContent() {
+  return (
+    <div className="h-full overflow-y-auto px-4 pb-24 pt-4 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+      <div className="flex">
+        <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full text-[20px] font-medium" style={{ backgroundColor: "#e8e8ed", color: "#BBC1C9" }}>
+          张
+        </span>
+        <div className="ml-3 min-w-0 flex-1">
+          <div className="flex items-baseline justify-between">
+            <p className="truncate text-[20px] font-semibold leading-7 tracking-[0.5px] text-black">张小姐</p>
+            <span className="text-[16px] font-semibold leading-6" style={{ color: GOLD }}>面议</span>
+          </div>
+          <p className="mt-0.5 text-[14px] leading-5" style={{ color: "#4B5563" }}>前端工程师 · 字节跳动</p>
+        </div>
+      </div>
+      <p className="mt-1 text-[14px] leading-5" style={{ color: TEXT_SECONDARY }}>本科</p>
+      <p className="mt-0.5 text-[14px] leading-5" style={{ color: TEXT_SECONDARY }}>3年经验 · 北京</p>
+
+      <div className="mt-5">
+        <SectionTitle>个人优势</SectionTitle>
+        <p className="mt-2 text-[14px] leading-[21px]" style={{ color: TEXT_SECONDARY }}>
+          3 年前端经验，主导过组件库从 0 到 1 的搭建，熟悉 RN 跨端工程化与性能优化。擅长把复杂业务拆成可复用组件体系，覆盖 20+ 业务页面；关注帧率与首屏指标，主导过两次大版本性能专项治理。
+        </p>
+      </div>
+
+      <div className="mt-5">
+        <SectionTitle>技能</SectionTitle>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {["React Native", "TypeScript", "组件库", "跨端工程化", "性能优化", "Reanimated", "Skia", "CI/CD"].map((tag) => (
+            <span key={tag} className="rounded px-3 py-1 text-[13px]" style={{ backgroundColor: "#F8FAFC", color: TEXT_SECONDARY }}>
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <SectionTitle>工作经历</SectionTitle>
+        <div className="mt-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-medium text-black">字节跳动</span>
+            <span className="text-[13px] font-light" style={{ color: "#656D76" }}>2022.03 – 至今</span>
+          </div>
+          <p className="mt-1 text-[14px] text-black">前端工程师</p>
+          <p className="mt-1.5 text-[14px] leading-[21px]" style={{ color: TEXT_SECONDARY }}>
+            负责社区业务 RN 页面架构与性能优化，主导组件库从 0 到 1 搭建，覆盖 20+ 业务页面；沉淀通用动画方案，核心页面平均帧率提升 30%；推动 ESLint 与 CI 流程落地，周均故障数下降一半。
+          </p>
+        </div>
+        <div className="mt-4 border-t pt-4" style={{ borderColor: "#F1F2F4" }}>
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-medium text-black">青云网络（实习）</span>
+            <span className="text-[13px] font-light" style={{ color: "#656D76" }}>2021.06 – 2021.12</span>
+          </div>
+          <p className="mt-1 text-[14px] text-black">前端实习生</p>
+          <p className="mt-1.5 text-[14px] leading-[21px]" style={{ color: TEXT_SECONDARY }}>
+            参与活动页与通用组件开发，协助完成跨端页面的性能排查与首屏优化，独立负责活动配置后台的表单模块。
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <SectionTitle>项目经历</SectionTitle>
+        <div className="mt-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-medium text-black">跨端组件库建设</span>
+            <span className="text-[13px] font-light" style={{ color: "#656D76" }}>核心贡献者</span>
+          </div>
+          <p className="mt-1.5 text-[14px] leading-[21px]" style={{ color: TEXT_SECONDARY }}>
+            从 0 到 1 搭建公司级 RN 组件库，制定主题与设计规范，落地 40+ 基础组件并接入 6 条业务线；配套文档站与自动化发布流程。
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {["React Native", "TypeScript", "设计规范", "Monorepo"].map((tag) => (
+              <span key={tag} className="rounded px-3 py-1 text-[13px]" style={{ backgroundColor: "#F8FAFC", color: TEXT_SECONDARY }}>
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <SectionTitle>教育经历</SectionTitle>
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-[14px] font-medium text-black">某高校 · 软件工程（本科）</span>
+          <span className="text-[13px] font-light" style={{ color: "#656D76" }}>2018 – 2022</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DecisionBar({ action, setAction, detail }: {
+  action: ReviewAction;
+  setAction: (value: ReviewAction) => void;
+  detail?: boolean;
+}) {
+  return (
+    <div className="flex h-[74px] items-center gap-3.5 rounded-full bg-white/70 px-3 backdrop-blur-[10px]">
+      {action === "choosing" ? (
+        <>
+          {/* 拒绝 */}
+          <button
+            type="button"
+            aria-label="拒绝"
+            onClick={() => setAction("reject")}
+            className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] bg-white/70"
+            style={{ borderColor: "#FBE4E4" }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F48974" strokeWidth="2.3" strokeLinecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+          {/* 通过（大） */}
+          <button
+            type="button"
+            aria-label="通过"
+            onClick={() => setAction("chat")}
+            className="flex h-[66px] w-[66px] items-center justify-center rounded-full border-[1.5px] bg-white"
+            style={{ borderColor: "#6FCDAE" }}
+          >
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke={TEAL} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="9 16 14 21 23 11" />
+            </svg>
+          </button>
+          {/* 待定 */}
+          <button
+            type="button"
+            aria-label="待定"
+            onClick={() => setAction("pending")}
+            className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] bg-white/70"
+            style={{ borderColor: "#F8EFC5" }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4D775" strokeWidth="2.3">
+              <circle cx="12" cy="12" r="9" />
+            </svg>
+          </button>
+        </>
+      ) : (
+        <>
+          {/* 切换：回到三判断按钮 */}
+          <button
+            type="button"
+            onClick={() => setAction("choosing")}
+            className="flex h-[54px] w-[54px] items-center justify-center rounded-full text-[16px]"
+            style={{ backgroundColor: "rgba(221,226,232,0.4)", color: TEXT_GRAY_MEDIUM, letterSpacing: 0.5 }}
+          >
+            切换
+          </button>
+          {detail ? (
+            <span role="status" className={styles.result} data-decision={action}>
+              {action === "chat" ? "已通过" : action === "reject" ? "已拒绝" : "已待定"}
+            </span>
+          ) : action === "chat" ? (
+            <button
+              type="button"
+              className="flex h-[54px] w-32 items-center justify-center gap-2 rounded-full text-[18px] font-medium text-white shadow-[0_8px_20px_rgba(2,168,126,0.3)]"
+              style={{ backgroundColor: "rgba(2, 168, 126, 1)", letterSpacing: 0.63 }}
+            >
+              <svg width="18" height="18" viewBox="0 0 12.542 12.542" fill="none">
+                <path
+                  d="M6.27051 0C9.73368 0 12.5418 2.80737 12.542 6.27051C12.542 9.73379 9.73379 12.542 6.27051 12.542C5.16994 12.5419 4.13434 12.2577 3.23438 11.7588C3.17951 11.7284 3.12607 11.7269 3.08789 11.7402L1.61621 12.2607C0.714615 12.5793 -0.154524 11.7102 0.164062 10.8086L0.706055 9.27637C0.719032 9.23962 0.71801 9.18846 0.69043 9.13477C0.248807 8.27584 0 7.30134 0 6.27051C0.000176146 2.80748 2.80748 0.000176143 6.27051 0ZM3.38281 5.57031C2.98032 5.57053 2.65434 5.89727 2.6543 6.2998C2.6543 6.70238 2.98029 7.02908 3.38281 7.0293C3.78552 7.0293 4.1123 6.70251 4.1123 6.2998C4.11226 5.89713 3.78549 5.57031 3.38281 5.57031ZM6.2998 5.57031C5.89716 5.57036 5.57036 5.89716 5.57031 6.2998C5.57031 6.70249 5.89713 7.02925 6.2998 7.0293C6.70251 7.0293 7.0293 6.70251 7.0293 6.2998C7.02925 5.89713 6.70249 5.57031 6.2998 5.57031ZM9.2168 5.57031C8.81412 5.57031 8.48735 5.89713 8.4873 6.2998C8.4873 6.70251 8.81409 7.0293 9.2168 7.0293C9.61939 7.02917 9.94531 6.70243 9.94531 6.2998C9.94527 5.89722 9.61937 5.57044 9.2168 5.57031Z"
+                  fill="#FFFFFF"
+                />
+              </svg>
+              去聊聊
+            </button>
+          ) : (
+            <span
+              className="flex h-[54px] w-32 items-center justify-center rounded-full text-[18px] font-medium text-white"
+              style={{ backgroundColor: action === "pending" ? "#EDC43A" : "#EF8787", letterSpacing: 0.63 }}
+            >
+              {action === "pending" ? "已待定" : "已拒绝"}
+            </span>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 
 function ReviewPage() {
   const [action, setAction] = useState<ReviewAction>("chat");
@@ -425,92 +661,7 @@ function ReviewPage() {
 
       {/* 候选人卡（文案在卡外） */}
       <div className="relative mx-4 mt-1 overflow-hidden rounded-xl bg-white shadow-[0_0_20px_rgba(202,202,202,0.5)]" style={{ height: 700 }}>
-        <div className="h-full overflow-y-auto px-4 pb-24 pt-4 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
-          <div className="flex">
-            <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full text-[20px] font-medium" style={{ backgroundColor: "#e8e8ed", color: "#BBC1C9" }}>
-              张
-            </span>
-            <div className="ml-3 min-w-0 flex-1">
-              <div className="flex items-baseline justify-between">
-                <p className="truncate text-[20px] font-semibold leading-7 tracking-[0.5px] text-black">张小姐</p>
-                <span className="text-[16px] font-semibold leading-6" style={{ color: GOLD }}>面议</span>
-              </div>
-              <p className="mt-0.5 text-[14px] leading-5" style={{ color: "#4B5563" }}>前端工程师 · 字节跳动</p>
-            </div>
-          </div>
-          <p className="mt-1 text-[14px] leading-5" style={{ color: TEXT_SECONDARY }}>本科</p>
-          <p className="mt-0.5 text-[14px] leading-5" style={{ color: TEXT_SECONDARY }}>3年经验 · 北京</p>
-
-          <div className="mt-5">
-            <SectionTitle>个人优势</SectionTitle>
-            <p className="mt-2 text-[14px] leading-[21px]" style={{ color: TEXT_SECONDARY }}>
-              3 年前端经验，主导过组件库从 0 到 1 的搭建，熟悉 RN 跨端工程化与性能优化。擅长把复杂业务拆成可复用组件体系，覆盖 20+ 业务页面；关注帧率与首屏指标，主导过两次大版本性能专项治理。
-            </p>
-          </div>
-
-          <div className="mt-5">
-            <SectionTitle>技能</SectionTitle>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {["React Native", "TypeScript", "组件库", "跨端工程化", "性能优化", "Reanimated", "Skia", "CI/CD"].map((tag) => (
-                <span key={tag} className="rounded px-3 py-1 text-[13px]" style={{ backgroundColor: "#F8FAFC", color: TEXT_SECONDARY }}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <SectionTitle>工作经历</SectionTitle>
-            <div className="mt-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-medium text-black">字节跳动</span>
-                <span className="text-[13px] font-light" style={{ color: "#656D76" }}>2022.03 – 至今</span>
-              </div>
-              <p className="mt-1 text-[14px] text-black">前端工程师</p>
-              <p className="mt-1.5 text-[14px] leading-[21px]" style={{ color: TEXT_SECONDARY }}>
-                负责社区业务 RN 页面架构与性能优化，主导组件库从 0 到 1 搭建，覆盖 20+ 业务页面；沉淀通用动画方案，核心页面平均帧率提升 30%；推动 ESLint 与 CI 流程落地，周均故障数下降一半。
-              </p>
-            </div>
-            <div className="mt-4 border-t pt-4" style={{ borderColor: "#F1F2F4" }}>
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-medium text-black">青云网络（实习）</span>
-                <span className="text-[13px] font-light" style={{ color: "#656D76" }}>2021.06 – 2021.12</span>
-              </div>
-              <p className="mt-1 text-[14px] text-black">前端实习生</p>
-              <p className="mt-1.5 text-[14px] leading-[21px]" style={{ color: TEXT_SECONDARY }}>
-                参与活动页与通用组件开发，协助完成跨端页面的性能排查与首屏优化，独立负责活动配置后台的表单模块。
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <SectionTitle>项目经历</SectionTitle>
-            <div className="mt-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] font-medium text-black">跨端组件库建设</span>
-                <span className="text-[13px] font-light" style={{ color: "#656D76" }}>核心贡献者</span>
-              </div>
-              <p className="mt-1.5 text-[14px] leading-[21px]" style={{ color: TEXT_SECONDARY }}>
-                从 0 到 1 搭建公司级 RN 组件库，制定主题与设计规范，落地 40+ 基础组件并接入 6 条业务线；配套文档站与自动化发布流程。
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {["React Native", "TypeScript", "设计规范", "Monorepo"].map((tag) => (
-                  <span key={tag} className="rounded px-3 py-1 text-[13px]" style={{ backgroundColor: "#F8FAFC", color: TEXT_SECONDARY }}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <SectionTitle>教育经历</SectionTitle>
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-[14px] font-medium text-black">某高校 · 软件工程（本科）</span>
-              <span className="text-[13px] font-light" style={{ color: "#656D76" }}>2018 – 2022</span>
-            </div>
-          </div>
-        </div>
+        <ResumeContent />
 
         {/* 卡底白色渐变遮罩：防止内容与悬浮按钮打架 */}
         <div
@@ -521,83 +672,7 @@ function ReviewPage() {
 
       {/* 悬浮胶囊操作区：切换可回三按钮重新判断 */}
       <div className="absolute bottom-[52px] left-0 right-0 z-20 flex justify-center">
-        <div className="flex h-[74px] items-center gap-3.5 rounded-full bg-white/70 px-3 backdrop-blur-[10px]">
-          {action === "choosing" ? (
-            <>
-              {/* 拒绝 */}
-              <button
-                type="button"
-                aria-label="拒绝"
-                onClick={() => setAction("reject")}
-                className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] bg-white/70"
-                style={{ borderColor: "#FBE4E4" }}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F48974" strokeWidth="2.3" strokeLinecap="round">
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                </svg>
-              </button>
-              {/* 通过（大） */}
-              <button
-                type="button"
-                aria-label="通过"
-                onClick={() => setAction("chat")}
-                className="flex h-[66px] w-[66px] items-center justify-center rounded-full border-[1.5px] bg-white"
-                style={{ borderColor: "#6FCDAE" }}
-              >
-                <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke={TEAL} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="9 16 14 21 23 11" />
-                </svg>
-              </button>
-              {/* 待定 */}
-              <button
-                type="button"
-                aria-label="待定"
-                onClick={() => setAction("pending")}
-                className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] bg-white/70"
-                style={{ borderColor: "#F8EFC5" }}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4D775" strokeWidth="2.3">
-                  <circle cx="12" cy="12" r="9" />
-                </svg>
-              </button>
-            </>
-          ) : (
-            <>
-              {/* 切换：回到三判断按钮 */}
-              <button
-                type="button"
-                onClick={() => setAction("choosing")}
-                className="flex h-[54px] w-[54px] items-center justify-center rounded-full text-[16px]"
-                style={{ backgroundColor: "rgba(221,226,232,0.4)", color: TEXT_GRAY_MEDIUM, letterSpacing: 0.5 }}
-              >
-                切换
-              </button>
-              {action === "chat" ? (
-                <button
-                  type="button"
-                  className="flex h-[54px] w-32 items-center justify-center gap-2 rounded-full text-[18px] font-medium text-white shadow-[0_8px_20px_rgba(2,168,126,0.3)]"
-                  style={{ backgroundColor: "rgba(2, 168, 126, 1)", letterSpacing: 0.63 }}
-                >
-                  <svg width="18" height="18" viewBox="0 0 12.542 12.542" fill="none">
-                    <path
-                      d="M6.27051 0C9.73368 0 12.5418 2.80737 12.542 6.27051C12.542 9.73379 9.73379 12.542 6.27051 12.542C5.16994 12.5419 4.13434 12.2577 3.23438 11.7588C3.17951 11.7284 3.12607 11.7269 3.08789 11.7402L1.61621 12.2607C0.714615 12.5793 -0.154524 11.7102 0.164062 10.8086L0.706055 9.27637C0.719032 9.23962 0.71801 9.18846 0.69043 9.13477C0.248807 8.27584 0 7.30134 0 6.27051C0.000176146 2.80748 2.80748 0.000176143 6.27051 0ZM3.38281 5.57031C2.98032 5.57053 2.65434 5.89727 2.6543 6.2998C2.6543 6.70238 2.98029 7.02908 3.38281 7.0293C3.78552 7.0293 4.1123 6.70251 4.1123 6.2998C4.11226 5.89713 3.78549 5.57031 3.38281 5.57031ZM6.2998 5.57031C5.89716 5.57036 5.57036 5.89716 5.57031 6.2998C5.57031 6.70249 5.89713 7.02925 6.2998 7.0293C6.70251 7.0293 7.0293 6.70251 7.0293 6.2998C7.02925 5.89713 6.70249 5.57031 6.2998 5.57031ZM9.2168 5.57031C8.81412 5.57031 8.48735 5.89713 8.4873 6.2998C8.4873 6.70251 8.81409 7.0293 9.2168 7.0293C9.61939 7.02917 9.94531 6.70243 9.94531 6.2998C9.94527 5.89722 9.61937 5.57044 9.2168 5.57031Z"
-                      fill="#FFFFFF"
-                    />
-                  </svg>
-                  去聊聊
-                </button>
-              ) : (
-                <span
-                  className="flex h-[54px] w-32 items-center justify-center rounded-full text-[18px] font-medium text-white"
-                  style={{ backgroundColor: action === "pending" ? "#EDC43A" : "#EF8787", letterSpacing: 0.63 }}
-                >
-                  {action === "pending" ? "已待定" : "已拒绝"}
-                </span>
-              )}
-            </>
-          )}
-        </div>
+        <DecisionBar action={action} setAction={setAction} />
       </div>
 
       {/* 底部引导文案：在卡片外 */}
@@ -610,59 +685,199 @@ function ReviewPage() {
 
 /* ---------------- 区块 ---------------- */
 
-export function AgentDelegateShowcase({ locale }: { locale: Locale }) {
+export function AgentDelegateShowcase({ locale, editorial }: { locale: Locale; editorial?: boolean }) {
   const isZh = locale === "zh";
+  const labels = isZh ? ["新人选提醒", "候选人名单", "复核决定"] : ["New match", "Shortlist", "Review"];
 
   return (
-    <section data-nav-theme="light" className="theme-light bg-transparent">
+    <section id={editorial ? "agent-privacy" : "agent-review"} data-nav-theme="light" className="scroll-mt-20 theme-light bg-transparent">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-24">
-        <div className="max-w-3xl">
-          <motion.h2
+        <div className="story-row story-copy max-w-3xl">
+          <h2
             data-journey-anchor
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="display mt-4 text-3xl leading-[1.15] sm:text-5xl"
           >
-            {isZh ? "委托之后：从进展到复核" : "After the delegate"}
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            {editorial
+              ? (isZh ? "简历匿名与候选人复核" : "Résumé privacy and candidate review")
+              : (isZh ? "候选人复核" : "Candidate review")}
+          </h2>
+          <p
             className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
           >
-            {isZh
-              ? "点开委托卡后会发生什么：经纪人筛到合适人选，「新增人才」第一时间弹出提醒；点进去就是为你备好的候选人名单，感兴趣就去聊聊；最后由你亲自复核——通过、待定还是拒绝，双向的选择权都在你手里。"
-              : "What happens after tapping a delegate card: the moment your agent spots a match, a “new talent” alert pops up; open it for a hand-picked candidate list and start chatting; then review them yourself — pass, hold, or reject, the choice goes both ways."}
-          </motion.p>
+            {editorial
+              ? (isZh
+                ? "求职者决定公开哪些信息，招聘方根据可见的简历内容决定是否继续沟通。"
+                : "Candidates decide what to share. Recruiters review the visible details and choose whether to reach out.")
+              : isZh
+              ? "经纪人筛出合适的人选，招聘方逐份查看简历，决定继续沟通、待定或拒绝。"
+              : "The agent suggests candidates. Recruiters decide who advances, stays on hold or gets declined."}
+          </p>
         </div>
 
-        {/* 三联页 */}
-        {/* 移动端单列：grid-cols-1 把轨道钉在容器宽，min-w-0 让手机壳可以缩进去 */}
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
-          <div className="min-w-0">
-            <DelegateDetailPage />
-            <p className="mt-3 text-center font-sans text-xs text-muted">
-              {isZh ? "① 委托详情 · 新增人才弹出提醒" : "① Delegate detail · new-talent alert"}
-            </p>
+        {editorial ? <ReviewDetails zh={isZh} /> : (
+          <div className="story-stage mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+            {[DelegateDetailPage, TalentListPage, ReviewPage].map((Screen, i) => (
+              <div key={labels[i]} className="min-w-0">
+                <Screen />
+                <p className="mt-3 text-center font-sans text-xs text-muted">{labels[i]}</p>
+              </div>
+            ))}
           </div>
-          <div className="min-w-0">
-            <TalentListPage />
-            <p className="mt-3 text-center font-sans text-xs text-muted">
-              {isZh ? "② 新增人才 · 候选人名单" : "② New talents · candidates"}
-            </p>
-          </div>
-          <div className="min-w-0">
-            <ReviewPage />
-            <p className="mt-3 text-center font-sans text-xs text-muted">
-              {isZh ? "③ 复核 · 通过/待定/拒绝（可点击）" : "③ Review (clickable)"}
-            </p>
-          </div>
-        </div>
+        )}
       </div>
     </section>
+  );
+}
+
+// Fit the original app elements to a landscape detail without scaling the captions.
+function DetailFrame({ children }: { children: React.ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const resize = () => el.style.setProperty("--scale", String(el.clientWidth / 440));
+    const observer = new ResizeObserver(resize);
+    resize();
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div className={styles.frame} ref={frame}>
+      <div className={styles.canvas}>{children}</div>
+    </div>
+  );
+}
+
+function DemoPointer() {
+  return (
+    <svg aria-hidden="true" className={styles.pointer} viewBox="0 0 44 50">
+      <path d="M5 5 39 26 22 28 14 44Z" fill="#111" stroke="white" strokeWidth="5" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function useDemoLoop(delay: number, duration = 5600, paused = false, thirdStep?: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { amount: 0.5 });
+  const reduced = useReducedMotion();
+  const [step, setStep] = useState(0);
+  const [interaction, setInteraction] = useState(0);
+  const playing = visible && !reduced && !interaction && !paused;
+
+  useEffect(() => {
+    if (!interaction || reduced || paused) return;
+    const resume = setTimeout(() => setInteraction(0), 7000);
+    return () => clearTimeout(resume);
+  }, [interaction, reduced, paused]);
+
+  useEffect(() => {
+    if (!playing) return;
+    let timer: ReturnType<typeof setTimeout>;
+    function start() {
+      setStep(0);
+      timer = setTimeout(() => {
+        setStep(1);
+        if (thirdStep) {
+          timer = setTimeout(() => {
+            setStep(2);
+            timer = setTimeout(start, duration - thirdStep);
+          }, thirdStep - delay);
+        } else {
+          timer = setTimeout(start, duration - delay);
+        }
+      }, delay);
+    }
+    start();
+    return () => clearTimeout(timer);
+  }, [playing, delay, duration, thirdStep]);
+
+  return { ref, playing, step, active: step > 0, pause: () => setInteraction(n => n + 1) };
+}
+
+function PrivacyDetail({ zh }: { zh: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const [manualLevel, setManualLevel] = useState(1);
+  const [peeking, setPeeking] = useState(false);
+  const demo = useDemoLoop(2000, 7600, editing || peeking, 4700);
+  const level = demo.playing ? demo.step : manualLevel;
+
+  function pause() {
+    setManualLevel(level);
+    demo.pause();
+  }
+
+  return (
+    <figure>
+      <DetailFrame>
+        <div className={styles.privacy} ref={demo.ref} onPointerDown={pause} onFocusCapture={pause} onKeyDown={pause}>
+          <div className={styles.profile}>
+            <PrivacyPhone compact levelIdx={level} onEditingChange={setEditing}
+              onLevelChange={value => { demo.pause(); setManualLevel(value); }}
+              peeking={peeking} onPeekChange={setPeeking} />
+          </div>
+        </div>
+      </DetailFrame>
+      <figcaption>
+        <h3>{zh ? "简历匿名" : "Résumé privacy"}</h3>
+        <p>{zh ? "拖动滑块预览公开范围，按住对比按钮查看原件。" : "Drag to preview visibility. Hold the compare icon to see the original."}</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+function ReviewDetails({ zh }: { zh: boolean }) {
+  const notice = useDemoLoop(NOTICE_DELAY, NOTICE_DELAY + (TALENTS.length - 1) * CARD_HOLD);
+  const decision = useDemoLoop(3400);
+  const [manualList, setManualList] = useState(false);
+  const [manualAction, setManualAction] = useState<ReviewAction>("choosing");
+  const list = notice.playing ? notice.active : manualList;
+  const action = decision.playing ? (decision.active ? "chat" : "choosing") : manualAction;
+
+  function pauseDecision() {
+    setManualAction(action);
+    decision.pause();
+  }
+
+  return (
+    <div className={styles.details}>
+      <PrivacyDetail zh={zh} />
+      <figure id="agent-review" className="scroll-mt-24 md:scroll-mt-52">
+        <DetailFrame>
+          <div className={styles.notice} ref={notice.ref}>
+            <div className={styles.noticeContent} key={String(list)}
+              onPointerDown={() => { setManualList(true); notice.pause(); }}
+              onWheel={() => { setManualList(true); notice.pause(); }}>
+              {list ? <TalentCards preview autoplay={notice.playing} /> : <MatchNotice />}
+            </div>
+            <button
+              type="button"
+              aria-expanded={list}
+              aria-label={list ? (zh ? "返回新人选提醒" : "Back to alert") : (zh ? "查看候选人名单" : "View shortlist")}
+              onClick={() => { notice.pause(); setManualList(!list); }}
+            />
+            {notice.playing && !list && <DemoPointer />}
+          </div>
+        </DetailFrame>
+        <figcaption>
+          <h3>{zh ? "新人选提醒" : "New matches"}</h3>
+          <p>{zh ? "点开提醒，查看候选人的经历和留言。" : "Open the alert to see experience and messages."}</p>
+        </figcaption>
+      </figure>
+      <figure>
+        <DetailFrame>
+          <div className={styles.review} ref={decision.ref} onFocusCapture={pauseDecision} onPointerDown={pauseDecision}>
+            <div className={styles.resume} onScrollCapture={pauseDecision}><ResumeContent /></div>
+            <div className={styles.toolbar}>
+              <DecisionBar detail action={action} setAction={value => { decision.pause(); setManualAction(value); }} />
+            </div>
+            {decision.playing && action === "choosing" && <DemoPointer />}
+          </div>
+        </DetailFrame>
+        <figcaption>
+          <h3>{zh ? "复核简历" : "Review a résumé"}</h3>
+          <p>{zh ? "选择拒绝、通过或待定。点「切换」可以重新选择。" : "Decline, approve or hold. Select 切换 to change your decision."}</p>
+        </figcaption>
+      </figure>
+    </div>
   );
 }

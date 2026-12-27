@@ -10,26 +10,26 @@ import { OperationalVisualGallery } from "@/components/work/OperationalVisualGal
 import { GameCollectionShowcase } from "@/components/work/GameCollectionShowcase";
 import { AgentWheelShowcase } from "@/components/work/AgentWheelShowcase";
 import { AgentChatShowcase } from "@/components/work/AgentChatShowcase";
+import { AgentScreensShowcase } from "@/components/work/AgentScreensShowcase";
 import { AgentHomeShowcase } from "@/components/work/AgentHomeShowcase";
 import { AgentDelegateShowcase } from "@/components/work/AgentDelegateShowcase";
-import { AgentVoiceShowcase } from "@/components/work/AgentVoiceShowcase";
+import { AgentVoiceShowcase, InterviewPreview } from "@/components/work/AgentVoiceShowcase";
 import { AgentPrivacyShowcase } from "@/components/work/AgentPrivacyShowcase";
 import { AgentDesignSystem } from "@/components/work/AgentDesignSystem";
-import { AgentAppArch } from "@/components/work/AgentAppArch";
+import { AgentAppArch, AgentMatchIntro } from "@/components/work/AgentAppArch";
 import { AgentSelectionProvider } from "@/components/work/AgentSelectionContext";
-import { AgentJourney } from "@/components/work/AgentJourney";
-import { AgentScreensShowcase } from "@/components/work/AgentScreensShowcase";
 import { MoodTraceShowcase } from "@/components/work/mood/MoodTraceShowcase";
 
-export function ProjectContent({ project, locale }: { project: Project; locale: Locale }) {
+export function ProjectContent({ project, locale, editorial = false }: { project: Project; locale: Locale; editorial?: boolean }) {
   const { slug } = project;
+  const zh = locale === "zh";
   const dict = getDictionary(locale);
   const isPosterCollection = slug === "event-visual";
   return (
     <>
       {/* 我的职责（叙事板块，配了 roleDetail 才显示）——左标签右正文，
           与正文章节同一网格（md:grid-cols-[180px_1fr]） */}
-      {project.roleDetail?.[locale]?.length ? (
+      {!editorial && project.roleDetail?.[locale]?.length ? (
         <section data-nav-theme="light" className="bg-bg">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-16">
             <Reveal>
@@ -83,13 +83,14 @@ export function ProjectContent({ project, locale }: { project: Project; locale: 
 
       {project.gameItems?.length ? (
         <div id="cases" className="scroll-mt-20">
-          <GameCollectionShowcase locale={locale} items={project.gameItems} />
+          <GameCollectionShowcase editorial={editorial} locale={locale} items={project.gameItems} />
         </div>
       ) : null}
 
       {isPosterCollection && project.gallery?.length ? (
         <div id="gallery" className="scroll-mt-20">
           <OperationalVisualGallery
+            editorial={editorial}
             locale={locale}
             title={locale === "zh" ? "浙里等你" : "Travel in Zhejiang"}
             description={
@@ -117,30 +118,54 @@ export function ProjectContent({ project, locale }: { project: Project; locale: 
 
       {slug === "shipped-app" ? (
         <AgentSelectionProvider>
+          {editorial && <AgentMatchIntro locale={locale} />}
           <div id="architecture" className="scroll-mt-20">
-            <AgentAppArch locale={locale} />
+            <AgentAppArch editorial={editorial} locale={locale} />
           </div>
-          <div id="design-system" className="scroll-mt-20">
-            <AgentDesignSystem locale={locale} />
-          </div>
+          {!editorial && (
+            <div id="design-system" className="scroll-mt-20">
+              <AgentDesignSystem locale={locale} />
+            </div>
+          )}
           <div id="features" className="scroll-mt-20">
-            <AgentJourney>
-              <AgentWheelShowcase locale={locale} />
-              <AgentHomeShowcase locale={locale} />
-              <AgentDelegateShowcase locale={locale} />
-              <AgentVoiceShowcase locale={locale} />
-              <AgentChatShowcase locale={locale} />
-              <AgentPrivacyShowcase locale={locale} />
-            </AgentJourney>
+            {editorial ? (
+              <AgentChatShowcase locale={locale} editorial />
+            ) : (
+              <>
+                <AgentWheelShowcase locale={locale} />
+                <AgentHomeShowcase locale={locale} />
+              </>
+            )}
+            {editorial ? (
+              <>
+                <section id="agent-interview" className="scroll-mt-20" data-nav-theme="light">
+                  <div className="story-row story-copy">
+                    <h2>{zh ? "语音访谈" : "Voice interview"}</h2>
+                    <p>{zh
+                      ? "光球随对话节奏变化。访谈结束后，三张便签记录求职者的优势、表达风格和求职方向。"
+                      : "The orb responds as job seekers talk. Afterwards, the agent captures strengths, communication style and career goals in three notes."}</p>
+                  </div>
+                  <InterviewPreview locale={locale} />
+                </section>
+                <AgentDelegateShowcase locale={locale} editorial />
+              </>
+            ) : (
+              <>
+                <AgentDelegateShowcase locale={locale} />
+                <AgentVoiceShowcase locale={locale} />
+                <AgentChatShowcase locale={locale} />
+                <AgentPrivacyShowcase locale={locale} />
+              </>
+            )}
           </div>
-          <div id="screens" className="scroll-mt-20">
+          <div id="screens" className="scroll-mt-20 overflow-hidden">
             <AgentScreensShowcase locale={locale} />
           </div>
         </AgentSelectionProvider>
       ) : null}
 
       {/* 心绪轨迹：展示框架（占位卡槽待素材替换） */}
-      {slug === "mood-trace" ? <MoodTraceShowcase locale={locale} /> : null}
+      {slug === "mood-trace" ? <MoodTraceShowcase editorial={editorial} locale={locale} /> : null}
 
       {/* 正文章节 */}
       <div>

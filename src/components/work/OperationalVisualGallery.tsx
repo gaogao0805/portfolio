@@ -1,5 +1,6 @@
 "use client";
 
+import { StoryPart } from "./StoryPart";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +12,7 @@ type Props = {
   description: string;
   images: string[];
   compact?: boolean;
+  editorial?: boolean;
 };
 
 export function OperationalVisualGallery({
@@ -19,6 +21,7 @@ export function OperationalVisualGallery({
   description,
   images,
   compact = false,
+  editorial,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Array<HTMLElement | null>>([]);
@@ -74,6 +77,7 @@ export function OperationalVisualGallery({
   ];
 
   useEffect(() => {
+    if (editorial) return;
     const updateActiveItem = () => {
       const marker = Math.max(120, Math.min(window.innerHeight - 120, window.innerHeight * 0.35));
       let nextIndex = 0;
@@ -103,7 +107,7 @@ export function OperationalVisualGallery({
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
     };
-  }, [cases.length]);
+  }, [cases.length, editorial]);
 
   const jumpTo = (index: number) => {
     itemRefs.current[index]?.scrollIntoView({
@@ -112,6 +116,22 @@ export function OperationalVisualGallery({
     });
   };
   const activeCaseIsDark = cases[activeIndex]?.tone === "dark";
+
+  if (editorial) return (
+    <div ref={ref}>
+      {cases.map((entry, index) => (
+        <section key={entry.title}>
+          <StoryPart number={String(index + 1).padStart(2, "0")}>{entry.title}</StoryPart>
+          <div className="story-copy"><p>{entry.description}</p></div>
+          <div className="story-plates" data-layout={entry.layout ?? "poster"}>
+            {entry.images.map((src, i) => (
+              <img key={src} src={src} alt={entry.title + " " + (i + 1)} loading="lazy" />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 
   return (
     <section data-nav-theme="light" className="bg-bg">
@@ -122,7 +142,7 @@ export function OperationalVisualGallery({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl"
+            className="case-copy max-w-2xl"
           >
             <span className="font-sans text-xs uppercase tracking-wider text-muted">
               {locale === "zh" ? "视觉案例" : "Visual cases"}

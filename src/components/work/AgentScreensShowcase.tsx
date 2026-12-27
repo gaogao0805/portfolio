@@ -3,7 +3,7 @@
 import type { Locale } from "@/i18n/config";
 
 /**
- * 收尾「界面一览」：App 真实界面斜置双排滚动（对角线布局），
+ * 收尾「界面一览」：App 真实界面斜置单排滚动（对角线布局），
  * 灰底与上方白底区分。图片为真机截图，统一尺寸与间距。
  */
 
@@ -27,12 +27,14 @@ const MARQUEE_STYLE = `
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-@keyframes appScreensRight {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+.app-screens-track { animation: appScreensLeft 48s linear infinite; }
+@media (hover: hover) {
+  .app-screens-marquee:hover .app-screens-track {
+    animation-play-state: paused;
+  }
 }
-.app-screens-marquee:hover .app-screens-track {
-  animation-play-state: paused;
+@media (prefers-reduced-motion: reduce) {
+  .app-screens-track { animation-play-state: paused; }
 }
 `;
 
@@ -48,49 +50,20 @@ function ScreenCard({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-/** 单排滚动轨道 */
-function MarqueeRow({
-  items,
-  duration,
-  reverse,
-  alt,
-}: {
-  items: typeof SCREENS;
-  duration: number;
-  reverse?: boolean;
-  alt: (screen: (typeof SCREENS)[number]) => string;
-}) {
-  return (
-    <div
-      className="app-screens-track flex w-max items-start gap-6"
-      style={{ animation: `${reverse ? "appScreensRight" : "appScreensLeft"} ${duration}s linear infinite` }}
-    >
-      {[0, 1].map((half) => (
-        <div key={half} className="flex items-start gap-6 pr-6" aria-hidden={half === 1}>
-          {items.map((screen) => (
-            <ScreenCard key={`${half}-${screen.src}`} src={screen.src} alt={alt(screen)} />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function AgentScreensShowcase({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
-  const alt = (s: (typeof SCREENS)[number]) => (isZh ? s.alt : "App screen");
-
   return (
     <section data-nav-theme="light" className="theme-light bg-bg-gray">
-      <div>
-        {/* 对角线双排：整体斜置，两排反向滚动、留足排间距（悬停暂停） */}
-        <div className="app-screens-marquee -mx-24 overflow-hidden py-6">
-          <style>{MARQUEE_STYLE}</style>
-          <div style={{ transform: "rotate(-7deg)", width: "112%", marginLeft: "-6%" }}>
-            <MarqueeRow items={SCREENS} duration={48} alt={alt} />
-            <div className="ml-[-140px] mt-6">
-              <MarqueeRow items={SCREENS} duration={62} reverse alt={alt} />
-            </div>
+      <div className="app-screens-marquee -mx-24 overflow-hidden py-6">
+        <style>{MARQUEE_STYLE}</style>
+        <div style={{ transform: "rotate(-7deg)", width: "112%", marginLeft: "-6%" }}>
+          <div className="app-screens-track flex w-max items-start">
+            {[0, 1].map((half) => (
+              <div key={half} className="flex items-start gap-6 pr-6" aria-hidden={half === 1}>
+                {SCREENS.map((screen) => (
+                  <ScreenCard key={screen.src} src={screen.src} alt={locale === "zh" ? screen.alt : "App screen"} />
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import styles from "./ReviewDetails.module.css";
 import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
 import type { Locale } from "@/i18n/config";
 
@@ -316,10 +317,10 @@ function PrivacyRings() {
   );
 }
 
-function InvisibleContent() {
+function InvisibleContent({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex h-full flex-col items-center justify-center" style={{ backgroundColor: BG_OFF_WHITE }}>
-      <div className="relative flex items-center justify-center" style={{ width: 180, height: 180, marginBottom: 28 }}>
+      <div className="relative flex items-center justify-center" style={compact ? { height: 52, transform: "scale(.62)" } : { width: 180, height: 180, marginBottom: 28 }}>
         <PrivacyRings />
         <div
           className="z-[2] flex items-center justify-center rounded-full bg-white"
@@ -354,12 +355,14 @@ function SectionHeader({ children }: { children: React.ReactNode }) {
 }
 
 function ResumeCardContent({
+  compact,
   view,
   original,
   custom = {},
   onEdit,
   nameRef,
 }: {
+  compact?: boolean;
   view: ResumeView;
   original: ResumeView;
   custom?: Record<string, string>;
@@ -371,6 +374,30 @@ function ResumeCardContent({
   return (
     <div className="pb-5">
       {/* 个人信息 */}
+      {compact ? (
+        <dl className={styles.fields}>
+          {["name", "contact_0", "contact_1", "school_0", "company_0"].map(key => {
+            const value = disp(key, fieldBase(key, view));
+            const raw = fieldBase(key, original);
+            return (
+              <div key={key} className="contents">
+                <dt>{metaFor(key).label}</dt>
+                <dd key={value} data-masked={value !== raw}>
+                  <EditableDiff
+                    fieldKey={key}
+                    original={raw}
+                    current={value}
+                    onEdit={onEdit}
+                    className={key === "name" ? "font-semibold"
+                      : key.startsWith("contact_") ? "font-normal"
+                      : "font-medium"}
+                  />
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      ) : (
       <div className="flex flex-col items-center p-6 pb-5">
         <Image src={AVATAR_URL} alt="" width={64} height={64} className="mb-2 rounded-full" unoptimized />
         <EditableDiff
@@ -398,6 +425,8 @@ function ResumeCardContent({
           ))}
         </div>
       </div>
+
+      )}
 
       {/* 个人简介 */}
       <div className="px-5 py-3.5">
@@ -797,12 +826,16 @@ function FieldEditDialog({
 
 /* ---------------- 手机屏内容 ---------------- */
 
-function PrivacyPhone({
+export function PrivacyPhone({
+  compact = false,
+  onEditingChange,
   levelIdx,
   onLevelChange,
   peeking,
   onPeekChange,
 }: {
+  compact?: boolean;
+  onEditingChange?: (editing: boolean) => void;
   levelIdx: number;
   onLevelChange: (i: number) => void;
   peeking: boolean;
@@ -820,6 +853,7 @@ function PrivacyPhone({
   /* ---- 字段编辑：自定义覆盖值 + 弹窗 + 演示 ---- */
   const [custom, setCustom] = useState<Record<string, string>>({});
   const [dialogKey, setDialogKey] = useState<string | null>(null);
+  useEffect(() => { onEditingChange?.(dialogKey !== null); }, [dialogKey, onEditingChange]);
   const [inputVal, setInputVal] = useState("");
   const [savePulse, setSavePulse] = useState(false);
   const [demoActive, setDemoActive] = useState(false);
@@ -867,6 +901,7 @@ function PrivacyPhone({
     setDialogKey(null);
     const dir = i > levelIdx ? -1 : 1;
     onLevelChange(i);
+    if (compact) return;
     cardX.set(-dir * 56);
     cardOpacity.set(0.35);
     animate(cardX, 0, { type: "spring", stiffness: 260, damping: 26 });
@@ -889,7 +924,7 @@ function PrivacyPhone({
   /* ---- 自动演示：手指点「陈*」→ 弹窗打字机改成「陈先生」→ 保存 ---- */
   const inView = useInView(colRef, { amount: 0.6, once: true });
   useEffect(() => {
-    if (!inView || demoRan.current) return;
+    if (compact || !inView || demoRan.current) return;
     demoRan.current = true;
 
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -939,11 +974,10 @@ function PrivacyPhone({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView]);
 
-  return (
-    <PhoneScreen>
+  const content = (
       <div ref={colRef} className="relative flex h-full flex-col">
         {/* 头部：返回 + segmented（对外展示激活） */}
-        <div className="relative flex h-[52px] shrink-0 items-center justify-center">
+        {!compact && <div className="relative flex h-[52px] shrink-0 items-center justify-center">
           <div className="absolute left-4 flex items-center">
             <BackArrow />
           </div>
@@ -955,10 +989,10 @@ function PrivacyPhone({
               对外展示
             </span>
           </div>
-        </div>
+        </div>}
 
         {/* 卡片区（底部顶到滑块区，卡片无下圆角被裁断） */}
-        <div className="min-h-0 flex-1 overflow-hidden px-4 pt-2">
+        <div className={compact ? "min-h-0 flex-1 overflow-hidden" : "min-h-0 flex-1 overflow-hidden px-4 pt-2"}>
         <motion.div className="h-full" style={{ x: cardX, opacity: cardOpacity }}>
           <div
             className="relative h-full overflow-hidden bg-white"
@@ -969,7 +1003,7 @@ function PrivacyPhone({
             }}
           >
             {level === "INVISIBLE" && !peeking ? (
-              <InvisibleContent />
+              <InvisibleContent compact={compact} />
             ) : (
               <>
                 <div
@@ -977,6 +1011,7 @@ function PrivacyPhone({
                   className="h-full overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
                 >
                   <ResumeCardContent
+                    compact={compact}
                     view={view}
                     original={ORIGINAL}
                     custom={effectiveCustom}
@@ -992,7 +1027,7 @@ function PrivacyPhone({
                       ref={peekScrollRef}
                       className="h-full overflow-y-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
                     >
-                      <ResumeCardContent view={ORIGINAL} original={ORIGINAL} />
+                      <ResumeCardContent compact={compact} view={ORIGINAL} original={ORIGINAL} />
                     </div>
                   </div>
                 )}
@@ -1031,14 +1066,14 @@ function PrivacyPhone({
       </div>
 
         {/* 滑块区（文档流底部，与卡片紧贴） */}
-        <div className="shrink-0 border-t bg-white px-4 pb-5 pt-4" style={{ borderColor: BG_GRAY }}>
+        <div className={compact ? "shrink-0 border-t bg-white p-4" : "shrink-0 border-t bg-white px-4 pb-5 pt-4"} style={{ borderColor: BG_GRAY }}>
           <PrivacySlider index={levelIdx} onChange={changeLevel} />
-          <div className="mt-3 text-center">
+          {!compact && <div className="mt-3 text-center">
             <p className="text-[16px] font-semibold text-black">{LEVEL_CONFIGS[level].label}</p>
             <p className="mt-1 text-[13px]" style={{ color: TEXT_GRAY_MEDIUM }}>
               {LEVEL_CONFIGS[level].desc}
             </p>
-          </div>
+          </div>}
         </div>
 
         {/* 演示：点击涟漪 */}
@@ -1091,8 +1126,8 @@ function PrivacyPhone({
           />
         )}
       </div>
-    </PhoneScreen>
   );
+  return compact ? content : <PhoneScreen>{content}</PhoneScreen>;
 }
 
 /* ---------------- 区块 ---------------- */
@@ -1151,11 +1186,11 @@ export function AgentPrivacyShowcase({ locale }: { locale: Locale }) {
   const canPeek = levelIdx === 1 || levelIdx === 2;
 
   return (
-    <section data-nav-theme="light" className="theme-light bg-transparent">
+    <section id="agent-privacy" data-nav-theme="light" className="scroll-mt-20 theme-light bg-transparent">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-24">
-        <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2 lg:gap-16">
+        <div className="story-stack grid grid-cols-1 items-center gap-12 md:grid-cols-2 lg:gap-16">
           {/* 左：标题 + 文案 + 对比按钮说明 */}
-          <div className="max-w-xl">
+          <div className="story-copy max-w-xl">
             <motion.h2
               data-journey-anchor
               initial={{ opacity: 0, y: 16 }}
@@ -1164,7 +1199,7 @@ export function AgentPrivacyShowcase({ locale }: { locale: Locale }) {
               transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
               className="display mt-4 text-3xl leading-[1.15] sm:text-5xl"
             >
-              {isZh ? "匿名简历：展示多少，你说了算" : "Anonymous resume: you set the exposure"}
+              {isZh ? "简历可见范围" : "Résumé visibility"}
             </motion.h2>
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -1174,8 +1209,8 @@ export function AgentPrivacyShowcase({ locale }: { locale: Locale }) {
               className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
             >
               {isZh
-                ? "简历是你的，以什么面目示人也该由你决定。拖动滑块，在实名、轻度匿名、深度匿名和隐身之间自由切换——每一档对外展示什么、隐去什么，高亮标得一目了然。"
-                : "Your resume belongs to you — and so does its public face. Drag the slider across real-name, light anonymity, deep anonymity and invisible; everything shown or hidden is highlighted at a glance."}
+                ? "从实名到隐身，求职者可以逐档预览招聘方能看到的简历信息。"
+                : "Preview what recruiters see at each of four privacy levels, from a public profile to a hidden résumé."}
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -1196,15 +1231,14 @@ export function AgentPrivacyShowcase({ locale }: { locale: Locale }) {
                 </p>
                 <p className="mt-1 text-[13px] leading-relaxed text-muted">
                   {isZh
-                    ? "轻度/深度匿名档下按住它（右下角那颗也行），招聘方看到的和原始简历差在哪，一眼看清，松开即恢复。"
-                    : "In light or deep anonymity, hold it (or the one on the card) to see what recruiters see versus the original; release to flip back."}
+                    ? "轻度或深度匿名时可用"
+                    : "Available in either anonymous mode"}
                 </p>
               </div>
             </motion.div>
           </div>
 
-          {/* 右：手机（min-w-0 防 grid 轨道被固定画布吹破） */}
-          <div className="w-full min-w-0 max-w-[380px] justify-self-center">
+          <div className="story-stage story-privacy w-full min-w-0 max-w-[380px] justify-self-center">
             <PrivacyPhone
               levelIdx={levelIdx}
               onLevelChange={setLevelIdx}
@@ -1212,7 +1246,7 @@ export function AgentPrivacyShowcase({ locale }: { locale: Locale }) {
               onPeekChange={setPeeking}
             />
             <p className="mt-3 text-center font-sans text-xs text-muted">
-              {isZh ? "对外展示 · 滑块可拖拽，黄色高亮可点击修改" : "External view · drag the slider, tap highlights to edit"}
+              {isZh ? "拖动滑块切换，点击高亮处修改" : "Drag to switch levels. Select a highlight to edit."}
             </p>
           </div>
         </div>

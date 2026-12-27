@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useInView } from "motion/react";
+import { AgentWheelPhone } from "./AgentWheelShowcase";
+import { HomeScreenPlay } from "./AgentHomeShowcase";
+import styles from "./SearchPreview.module.css";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import type { Locale } from "@/i18n/config";
 import { AGENTS, getAgentByKey } from "./agentsData";
 import type { Agent, AgentSide } from "./agentsData";
@@ -192,12 +195,16 @@ function SendIcon() {
 /* ---------------- 打字机（与 App 一致：30ms/字匀速） ---------------- */
 
 function Typewriter({
+  paused,
+  complete,
   text,
   onComplete,
   onTick,
   className,
   style,
 }: {
+  paused: boolean;
+  complete: boolean;
   text: string;
   onComplete?: () => void;
   onTick?: () => void;
@@ -206,9 +213,11 @@ function Typewriter({
 }) {
   const [displayed, setDisplayed] = useState("");
   const doneRef = useRef(false);
+  const position = useRef(0);
 
   useEffect(() => {
-    let i = 0;
+    if (paused || complete || doneRef.current) return;
+    let i = position.current;
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
       if (i >= text.length) {
@@ -219,6 +228,7 @@ function Typewriter({
         return;
       }
       setDisplayed(text.slice(0, i + 1));
+      position.current = i + 1;
       onTick?.();
       i++;
       timer = setTimeout(tick, 30);
@@ -226,13 +236,13 @@ function Typewriter({
     tick();
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text]);
+  }, [text, paused, complete]);
 
   return (
     <span className={`relative block ${className ?? ""}`} style={style}>
       {/* 幽灵层撑开布局 */}
       <span className="invisible block">{text}</span>
-      <span className="absolute inset-0">{displayed}</span>
+      <span className="absolute inset-0">{complete ? text : displayed}</span>
     </span>
   );
 }
@@ -411,14 +421,20 @@ const FINAL_STAGE = 10;
 
 function AgentChatPlay({
   replayKey,
+  editorial,
+  paused = false,
+  complete = false,
   agent,
   script,
 }: {
   replayKey: number;
+  editorial?: boolean;
+  paused?: boolean;
+  complete?: boolean;
   agent: Agent;
   script: ChatScript;
 }) {
-  const [stage, setStage] = useState(0);
+  const [stage, setStage] = useState(complete ? FINAL_STAGE : 0);
   const [draft, setDraft] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const inView = useInView(containerRef, { once: true, margin: "-120px" });
@@ -431,42 +447,36 @@ function AgentChatPlay({
 
   // 进入可视区自动开始
   useEffect(() => {
-    if (inView) setStage((s) => (s === 0 ? 1 : s));
+    if (inView) setStage((s) => s || 1);
   }, [inView]);
 
   // 重播（跳过挂载时的首次执行——否则页面一加载就会在可视区外提前播放；
   // 首次启动交给上面的 inView 触发）
-  const skipInitialReplay = useRef(true);
+  const previousReplay = useRef(replayKey);
   useEffect(() => {
-    if (skipInitialReplay.current) {
-      skipInitialReplay.current = false;
-      return;
-    }
+    if (previousReplay.current === replayKey) return;
+    previousReplay.current = replayKey;
     setStage(1);
     setDraft("");
   }, [replayKey]);
 
   // 输入框逐字输入（拟人速度 40–100ms 随机）
   useEffect(() => {
-    if (stage !== 1) return;
-    let i = 0;
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      if (i >= script.userMessage.length) {
-        setStage(2);
-        return;
-      }
-      setDraft(script.userMessage.slice(0, i + 1));
-      i++;
-      timer = setTimeout(tick, 40 + Math.random() * 60);
-    };
-    tick();
+    if (paused || stage !== 1) return;
+    const timer = setTimeout(() => {
+      if (draft.length >= script.userMessage.length) setStage(2);
+      else setDraft(script.userMessage.slice(0, draft.length + 1));
+    }, 40 + Math.random() * 60);
     return () => clearTimeout(timer);
-  }, [stage, script]);
+  }, [paused, stage, script, draft]);
 
   // 自动推进的 stage 定时器
   useEffect(() => {
-    if (stage === 0 || stage >= FINAL_STAGE) return;
+    if (paused || stage === 0) return;
+    if (stage === FINAL_STAGE && editorial) {
+      const loop = setTimeout(() => setStage(1), 5500);
+      return () => clearTimeout(loop);
+    }
     let timer: ReturnType<typeof setTimeout>;
     if (stage === 2)
       timer = setTimeout(() => {
@@ -480,7 +490,7 @@ function AgentChatPlay({
     else if (stage === 8)
       timer = setTimeout(() => setStage(9), (script.trendItems?.length ?? 0) * 300 + 2 * 350 + 500);
     return () => clearTimeout(timer);
-  }, [stage]);
+  }, [stage, paused, editorial, script]);
 
   // 每个 stage 变化后滚到底部
   useEffect(() => {
@@ -494,7 +504,7 @@ function AgentChatPlay({
   };
 
   return (
-    <div className="w-full" style={{ fontFamily: SYSTEM_FONT }}>
+    <div className={editorial ? styles.chat : "w-full"} style={{ fontFamily: SYSTEM_FONT }}>
       {/* 消息滚动区 */}
       <div
         ref={containerRef}
@@ -568,6 +578,8 @@ function AgentChatPlay({
                     style={{ color: CHARCOAL_DARK }}
                   >
                     <Typewriter
+                      paused={paused}
+                      complete={complete}
                       text={script.reply1}
                       onTick={() => scrollToBottom(false)}
                       onComplete={() => setStage(8)}
@@ -633,6 +645,8 @@ function AgentChatPlay({
                     style={{ color: CHARCOAL_DARK }}
                   >
                     <Typewriter
+                      paused={paused}
+                      complete={complete}
                       text={script.reply2}
                       onTick={() => scrollToBottom(false)}
                       onComplete={() => setStage(FINAL_STAGE)}
@@ -697,7 +711,122 @@ function AgentChatPlay({
 
 /* ---------------- 区块 ---------------- */
 
-export function AgentChatShowcase({ locale }: { locale: Locale }) {
+const candidateSearch: ChatScript = {
+  userMessage: "帮我找有 3 年以上经验、做过跨端开发的前端工程师。",
+  tool1: { title: "确认招聘需求", subtitle: "前端工程师 · 3 年以上 · 跨端开发" },
+  tool2: { title: "搜索候选人", subtitle: "React Native · 跨端组件化" },
+  thinking: "优先查看有跨端项目经验的候选人，再核对工作年限和技术方向。",
+  reply1: "找到两位符合条件的候选人。",
+  cards: [
+    { title: "张小姐", salary: "3 年经验", company: "字节跳动 · React Native" },
+    { title: "李先生", salary: "4 年经验", company: "美团 · 跨端组件化" },
+  ],
+  reply2: "张小姐做过 React Native 性能优化，李先生更擅长跨端组件化。想先和谁聊聊？",
+};
+
+function SearchModeSwitch({ side, isZh, switchSide }: {
+  side: AgentSide;
+  isZh: boolean;
+  switchSide: (side: AgentSide) => void;
+}) {
+  return (
+    <div className="mb-3 flex justify-center">
+      <div
+        className="flex rounded-full p-1"
+        style={{ backgroundColor: "#F5F5F5", fontFamily: SYSTEM_FONT }}
+      >
+        {(["c", "b"] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={side === s}
+            onClick={() => switchSide(s)}
+            className={`cursor-pointer rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
+              side === s ? "bg-white shadow-sm" : ""
+            }`}
+            style={{ color: side === s ? "#000000" : TEXT_SECONDARY }}
+          >
+            {s === "c" ? (isZh ? "找工作" : "For job seekers") : isZh ? "招人才" : "For recruiters"}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SearchPreview({ agent, zh }: { agent: Agent; zh: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { amount: 0.25 });
+  const complete = Boolean(useReducedMotion());
+  const paused = !visible || complete;
+  const { setAgentKey } = useAgentSelection();
+  const seeking = agent.side === "c";
+
+  function selectSide(side: AgentSide) {
+    if (agent.side === side) return;
+    const next = AGENTS.find(item => item.side === side);
+    if (next) setAgentKey(next.key);
+  }
+
+  return (
+    <>
+      <div className="story-row story-copy">
+        <h2 data-journey-anchor>{zh ? "求职与招聘的三种方式" : "Three ways to find a match"}</h2>
+        <p>{zh
+          ? "求职者和招聘方都可以自主搜索、委托经纪人匹配，或查看系统推荐。"
+          : "Job seekers and recruiters can search directly, delegate matching to an agent, or browse recommendations."}</p>
+      </div>
+      <div className={styles.preview}>
+        <figure id="agent-picker" className="scroll-mt-20">
+          <div className={styles.wheel}>
+            <AgentWheelPhone />
+          </div>
+          <figcaption>
+            <h3>{zh ? "选择经纪人" : "Choose an agent"}</h3>
+            <p>{zh
+              ? "经纪人在对话中了解你的需求，帮你匹配岗位或人才，解答求职和招聘中的疑问。"
+              : "Your agent learns what you need, finds matching roles or candidates, and answers your questions."}</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <div className={styles.screen} ref={ref} data-paused={paused}>
+            <div className="pt-4">
+              <SearchModeSwitch side={agent.side} isZh={zh} switchSide={selectSide} />
+            </div>
+            <AgentChatPlay
+              key={agent.key + (complete ? "-static" : "")}
+              editorial
+              agent={agent}
+              script={seeking ? SCRIPTS.c : candidateSearch}
+              replayKey={0}
+              paused={paused}
+              complete={complete}
+            />
+          </div>
+          <figcaption>
+            <h3>{zh ? "自主搜索" : "Direct search"}</h3>
+            <p>{seeking
+              ? (zh ? "说出城市、薪资和方向，查看符合条件的岗位。" : "Describe your location, salary and field to see relevant roles.")
+              : (zh ? "说出岗位、经验和技能要求，查看符合条件的候选人。" : "Describe the role, experience and skills to find candidates.")}</p>
+          </figcaption>
+        </figure>
+        <figure id="agent-home" className="scroll-mt-20">
+          <div className={styles.screen}>
+            <HomeScreenPlay linked />
+          </div>
+          <figcaption>
+            <h3>{zh ? "自动匹配与系统推荐" : "Automatic matches and personalized picks"}</h3>
+            <p>{seeking
+              ? (zh ? "经纪人按委托持续匹配新岗位，系统根据偏好推荐机会。" : "Your agent tracks openings that match your brief. The feed suggests roles based on your preferences.")
+              : (zh ? "经纪人持续寻访，系统按岗位要求推荐候选人。" : "Your agent tracks new matches. The feed suggests candidates based on the role.")}</p>
+          </figcaption>
+        </figure>
+      </div>
+    </>
+  );
+}
+
+export function AgentChatShowcase({ locale, editorial }: { locale: Locale; editorial?: boolean }) {
   const isZh = locale === "zh";
   const [replayKey, setReplayKey] = useState(0);
   const { agentKey, setAgentKey } = useAgentSelection();
@@ -713,38 +842,19 @@ export function AgentChatShowcase({ locale }: { locale: Locale }) {
   };
 
   return (
-    <section data-nav-theme="light" className="theme-light bg-transparent">
+    <section id="agent-chat" data-nav-theme="light" className="scroll-mt-20 theme-light bg-transparent">
+      {editorial ? <SearchPreview agent={agent} zh={isZh} /> : (
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-24">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-16">
+        <div className="story-stack grid grid-cols-1 gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-16">
           {/* 对话复刻（固定 440px 宽——和 App 一样输入框宽度不随内容变化；
               仅当视口不足 440px 时才整体收缩） */}
-          <div className="order-last flex min-w-0 justify-center lg:order-none lg:justify-start">
+          <div className="story-stage order-last flex min-w-0 justify-center lg:order-none lg:justify-start">
             <div className="w-[440px] max-w-full">
-              {/* B/C 端切换 tab */}
-              <div className="mb-3 flex justify-center">
-                <div
-                  className="flex rounded-full p-1"
-                  style={{ backgroundColor: "#F5F5F5", fontFamily: SYSTEM_FONT }}
-                >
-                  {(["c", "b"] as const).map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => switchSide(s)}
-                      className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
-                        side === s ? "bg-white shadow-sm" : ""
-                      }`}
-                      style={{ color: side === s ? "#000000" : TEXT_SECONDARY }}
-                    >
-                      {s === "c" ? (isZh ? "C 端 · 找工作" : "For job seekers") : isZh ? "B 端 · 招人才" : "For recruiters"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <AgentChatPlay replayKey={replayKey} agent={agent} script={script} />
+              <SearchModeSwitch side={side} isZh={isZh} switchSide={switchSide} />
+              <AgentChatPlay editorial={editorial} replayKey={replayKey} agent={agent} script={script} />
               <div className="mt-2 flex items-center justify-between">
                 <p className="font-sans text-xs text-muted">
-                  {isZh ? "对话自动播放 · 复刻自 App 真实聊天界面" : "Auto-playing conversation · recreated from the real app chat"}
+                  {isZh ? "对话自动播放" : "Autoplay"}
                 </p>
                 <button
                   type="button"
@@ -758,16 +868,16 @@ export function AgentChatShowcase({ locale }: { locale: Locale }) {
           </div>
 
           {/* 文案 */}
-          <div className="max-w-xl lg:justify-self-end">
+          <div className="story-copy max-w-xl lg:justify-self-end">
             <motion.h2
               data-journey-anchor
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: false, margin: "-100px" }}
               transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="display mt-4 text-3xl leading-[1.15] sm:text-5xl"
+              className="display mt-4 text-balance text-3xl leading-[1.15] sm:text-5xl"
             >
-              {isZh ? "看得见的 AI 思考" : "Watch the AI think"}
+              {isZh ? "推荐依据看得见" : "Why this match?"}
             </motion.h2>
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -777,12 +887,13 @@ export function AgentChatShowcase({ locale }: { locale: Locale }) {
               className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
             >
               {isZh
-                ? "无论找工作还是招人才，和经纪人的对话都不是黑盒：每一次推荐背后，你都能看到它如何拆解需求、调用工具、检索匹配，最后给出有理有据的答案。"
-                : "Whether job-seeking or recruiting, chatting with your agent is never a black box: behind every recommendation, you can watch it parse the request, call tools, search for matches, and explain its answer."}
+                ? "经纪人在对话中展示筛选条件和搜索记录，方便双方核对推荐依据。"
+                : "The agent shows the filters and searches behind each recommendation in the conversation."}
             </motion.p>
           </div>
         </div>
       </div>
+      )}
     </section>
   );
 }

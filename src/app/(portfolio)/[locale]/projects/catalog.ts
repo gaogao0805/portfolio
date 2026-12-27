@@ -1,9 +1,8 @@
 import { projects } from "@/content/projects";
 import type { Locale } from "@/i18n/config";
 
-export const groups = ["all", "AI product", "game", "visual"] as const;
-const categories: Record<string, typeof groups[number]> = {
-  "shipped-app": "AI product", "mood-trace": "AI product",
+const categories: Record<string, "UI/UX" | "game" | "visual"> = {
+  "shipped-app": "UI/UX", "mood-trace": "UI/UX",
   "shipped-game": "game", "cyber-warfare": "game", "event-visual": "visual",
 };
 
@@ -12,7 +11,7 @@ const rank = (slug: string) => priority.includes(slug) ? priority.indexOf(slug) 
 
 export function catalog(locale: Locale) {
   return projects.map(p => ({
-    slug: p.slug, title: p.title[locale], year: p.year.split(" ")[0],
+    slug: p.slug, title: p.title[locale],
     group: categories[p.slug] ?? "visual", cover: p.cover,
     video: p.gameItems?.find(item => item.video)?.video?.src,
     href: `/${locale}/projects/${p.slug}/`,

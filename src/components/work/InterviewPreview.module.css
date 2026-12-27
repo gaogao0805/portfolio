@@ -1,0 +1,65 @@
+.interview {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  gap:32px;
+  margin-top:32px;
+}
+.interview > div:first-child > canvas + p { margin-top:12px }
+.interview > div:first-child { container-type:inline-size }
+.interview > div:first-child > div { flex-wrap:wrap; max-width:100% }
+@container (max-width:390px) {
+  .interview > div:first-child > div button { padding-inline:6px }
+}
+@container (max-width:310px) {
+  .interview > div:first-child > div button:first-child { margin-inline:35% }
+}
+.interview > div:first-child > p:last-child { display:none }
+.interview button { cursor:pointer }
+.interview > div:last-child { max-width:none; container-type:inline-size }
+.interview > div:last-child > div:first-child {
+  display:grid;
+  grid-template-columns:repeat(3,max-content);
+  justify-content:space-between;
+  justify-items:center;
+  align-items:center;
+  gap:12px;
+}
+.interview > div:last-child > div:last-child {
+  justify-content:center;
+  margin-top:14px;
+}
+@media(min-width:901px) {
+  .interview { display:contents }
+  .interview > div:first-child {
+    grid-area:1/2/3/3;
+    place-self:center;
+  }
+  .interview > div:last-child {
+    grid-area:2/1;
+    margin-top:32px;
+  }
+  .interview > div:last-child > div:last-child {
+    justify-content:flex-end;
+  }
+}
+@container (min-width:820px) {
+  .interview > div:last-child > div:first-child > div:nth-child(2) { margin-top:12px }
+}
+@container (min-width:820px) and (max-width:994px) {
+  .interview > div:last-child > div:first-child > div { zoom:.82 }
+}
+@container (min-width:564px) and (max-width:819px) {
+  .interview > div:last-child > div:first-child {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .interview > div:last-child > div:first-child > div:last-child { grid-column:1/-1 }
+}
+@container (min-width:564px) and (max-width:660px) {
+  .interview > div:last-child > div:first-child > div { zoom:.84 }
+}
+@container (max-width:563px) {
+  .interview > div:last-child > div:first-child { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:400px) { .interview > div:last-child { zoom:.9 } }
+@media(max-width:350px) { .interview > div:last-child { zoom:.8 } }

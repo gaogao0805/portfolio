@@ -135,7 +135,7 @@ export function CyberGameRules({
   return (
     <section data-nav-theme="light" className="theme-light bg-bg-gray">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-28">
-        <div className="max-w-2xl">
+        <div className="case-copy max-w-2xl">
           <p className="kicker">{rules.eyebrow[locale]}</p>
           <h2 className="display mt-4 text-3xl leading-none sm:text-5xl">
             {rules.heading[locale]}

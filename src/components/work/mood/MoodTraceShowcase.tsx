@@ -1,3 +1,4 @@
+import { StoryPart } from "../StoryPart";
 import type { Locale } from "@/i18n/config";
 import { AgentJourney } from "@/components/work/AgentJourney";
 import { CountUp } from "@/components/CountUp";
@@ -288,7 +289,7 @@ function MoodIntro({ locale }: { locale: Locale }) {
     <section data-nav-theme="light" className="theme-light bg-white">
       <div className="mx-auto max-w-6xl px-4 pt-14 sm:px-8 sm:pt-24">
         <Reveal>
-          <div className="grid gap-10 md:grid-cols-[1fr_220px] md:items-end">
+          <div className="case-copy grid gap-10 md:grid-cols-[1fr_220px] md:items-end">
             <div className="max-w-3xl">
               <div className="relative pt-8 sm:pt-10">
                 <span
@@ -369,9 +370,11 @@ function MoodPoster({ locale }: { locale: Locale }) {
 }
 
 function MoodSection({
+  editorial,
   def,
   locale,
 }: {
+  editorial?: boolean;
   def: SectionDef;
   locale: Locale;
 }) {
@@ -421,6 +424,15 @@ function MoodSection({
   ) : (
     <MoodSlot label={def.slot[locale]} />
   );
+  if (editorial) return (
+    <section className={def.split ? "mood-split" : undefined} data-reverse={def.reverse}>
+      <div className={def.split ? "story-copy" : "story-copy story-row"}>
+        <StoryPart number={def.eyebrow.slice(-2)}>{def.title[locale]}</StoryPart>
+        <p>{def.lead[locale]}</p>
+      </div>
+      <div className="story-stage">{shot}</div>
+    </section>
+  );
   return (
     <section data-nav-theme="light" className="theme-light bg-transparent">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-20">
@@ -448,7 +460,7 @@ function MoodSection({
   );
 }
 
-export function MoodTraceShowcase({ locale }: { locale: Locale }) {
+export function MoodTraceShowcase({ locale, editorial }: { locale: Locale; editorial?: boolean }) {
   return (
     <>
       <MoodIntro locale={locale} />
@@ -466,7 +478,7 @@ export function MoodTraceShowcase({ locale }: { locale: Locale }) {
       <div id="screens" className="scroll-mt-20">
         <AgentJourney tone={MOOD_TONE}>
           {SECTIONS.map((def) => (
-            <MoodSection key={def.eyebrow} def={def} locale={locale} />
+            <MoodSection key={def.eyebrow} def={def} locale={locale} editorial={editorial} />
           ))}
         </AgentJourney>
       </div>

@@ -83,6 +83,7 @@ export type Project = {
   /** 首页 / 作品列表展示标题；详情页仍使用 title */
   previewTitle?: LocalizedText;
   category: LocalizedText;
+  headline: LocalizedText;
   summary: LocalizedText;
   /** 首页 / 作品列表展示摘要；详情页仍使用 summary */
   previewSummary?: LocalizedText;
@@ -129,7 +130,7 @@ export type Project = {
 const allProjects: Project[] = [
   {
     slug: "shipped-app",
-    year: "2025 — Present",
+    year: "2025–2026",
     cover: "/images/ready-cover.jpg",
     logo: "/images/ready-logo.svg",
     gradient: "linear-gradient(135deg,#6D5BFF 0%,#00E0C7 100%)",
@@ -138,7 +139,8 @@ const allProjects: Project[] = [
       zh: "就绪",
       en: "Ready",
     },
-    category: { zh: "移动 App · AI 求职招聘", en: "Mobile App · AI Recruitment" },
+    category: { zh: "UI/UX · AI 求职招聘", en: "UI/UX · AI Recruitment" },
+    headline: { zh: "从一次对话开始，找到适合自己的工作。", en: "Find a job that fits, starting with a conversation." },
     summary: {
       zh: "一款 AI 驱动的求职招聘软件，我负责从早期概念到上线的整体体验设计。",
       en: "An AI-powered recruitment app. I owned the experience from early concept to launch.",
@@ -151,28 +153,25 @@ const allProjects: Project[] = [
     team: { zh: "", en: "" },
     tools: { zh: "Figma、Claude Code、Codex", en: "Figma, Claude Code, Codex" },
     duration: { zh: "", en: "" },
-    link: "https://go2ready.com/download/?utm_source=a",
+    link: "",
     toc: [
       { id: "overview", label: { zh: "概览", en: "Overview" } },
       { id: "architecture", label: { zh: "架构", en: "Architecture" } },
-      { id: "design-system", label: { zh: "设计系统", en: "Design System" } },
+      { id: "design-system", label: { zh: "色彩规范", en: "Color palette" } },
       { id: "features", label: { zh: "核心功能", en: "Features" } },
-      { id: "screens", label: { zh: "界面", en: "Screens" } },
     ],
     roleDetail: {
       zh: [
-        "主导「就绪」从早期概念到上线的整体体验设计——覆盖用户调研、交互设计、UI 设计、设计系统搭建与研发对接。",
-        "重点负责 AI 对话功能与 Memory 分类储存体系的设计：构建用户偏好、能力、行为、反馈四类数据结构，并处理模型运行不确定性带来的加载状态与降级方案。",
+        "我主导了「就绪」从调研到上线的体验设计。为了让推荐更贴合用户需求，我把 AI 对话中的信息分为偏好、能力、行为和反馈四类，并设计了等待和异常时的交互。",
       ],
       en: [
-        "Owned the end-to-end experience of Ready, from early concept to launch — spanning research, interaction design, UI, the design system, and developer handoff.",
-        "Focused on the AI conversation feature and the Memory categorization system: four data structures for preferences, skills, behaviors, and feedback, plus loading states and graceful degradation for model uncertainty.",
+        "I led design from research to launch. To personalize recommendations, I organized AI memory around preferences, skills, behavior and feedback. I also designed how the chat handles delays and errors.",
       ],
     },
     insight: {
       text: {
-        zh: "那么，一个 App，怎么装下求职和招聘两个世界？",
-        en: "So how can one app hold two worlds — job seeking and hiring — at once?",
+        zh: "一个 App，怎么装下求职和招聘两个世界？",
+        en: "How can one app hold two worlds — job seeking and hiring — at once?",
       },
     },
     metricBadge: { zh: "日活 200-300", en: "200-300 DAU" },
@@ -194,6 +193,7 @@ const allProjects: Project[] = [
       en: "Mood Trace",
     },
     category: { zh: "心理健康 · 情绪记录 App", en: "Mental Health · Mood App" },
+    headline: { zh: "每天记一点，看见情绪的变化。", en: "See how your mood changes, one check-in at a time." },
     summary: {
       zh: "一款关注情绪与心理健康的 App：用轻量打卡记录每日情绪，AI 伙伴倾听与回应，把看不见的心理状态变成看得见的轨迹。",
       en: "A mental-health companion app: lightweight daily check-ins, an AI partner that listens and responds, turning invisible feelings into a visible trajectory.",
@@ -227,22 +227,12 @@ const allProjects: Project[] = [
     coverTone: "light",
     gradient: "linear-gradient(135deg,#FF7A45 0%,#FFD645 100%)",
     glyph: "🦆",
-    title: {
-      zh: "游戏与互动设计",
-      en: "Game & Interaction Design",
-    },
-    previewTitle: {
-      zh: "互动游戏合集",
-      en: "Interactive Game Collection",
-    },
-    category: { zh: "手游 / 小游戏 · 作品集合", en: "Mobile & Mini Games · Collection" },
+    title: { zh: "鹅难财", en: "Goose Fortune" },
+    category: { zh: "经营小游戏", en: "Management mini game" },
+    headline: { zh: "从五道口到 CBD，经营自己的鹅腿摊。", en: "Run a roast goose stall from Wudaokou to the CBD." },
     summary: {
-      zh: "这里集中展示我参与过的手游和小游戏项目，重点呈现 UI、玩法数值优化、游戏链路完善和上线后的真实反馈。",
-      en: "A collection of mobile and mini game projects, focused on UI, gameplay balancing, game flow refinement, and real post-launch feedback.",
-    },
-    previewSummary: {
-      zh: "整理已上线和进行中的游戏项目，覆盖玩法体验、界面视觉与反馈节奏设计。",
-      en: "A collection of shipped and in-progress game projects across gameplay UX, UI visuals, and feedback pacing.",
+      zh: "一款以“鹅腿阿姨”为灵感的经营小游戏。我们用一天完成制作，我负责界面设计、玩法数值调整和游戏流程优化。",
+      en: "A management mini game inspired by the viral “goose leg auntie” story. We built it in a day. I designed the interface, balanced the gameplay and refined the game flow.",
     },
     tags: {
       zh: ["游戏", "互动设计", "视觉", "已上线"],
@@ -254,7 +244,7 @@ const allProjects: Project[] = [
     },
     team: { zh: "", en: "" },
     tools: { zh: "", en: "" },
-    duration: { zh: "持续整理中", en: "Ongoing collection" },
+    duration: { zh: "1 天", en: "1 day" },
     link: "",
     toc: [
       { id: "overview", label: { zh: "概览", en: "Overview" } },
@@ -390,6 +380,7 @@ const allProjects: Project[] = [
       en: "Card Game System Design",
     },
     category: { zh: "卡牌设计 · 网络安全主题", en: "Card Game · Cybersecurity Theme" },
+    headline: { zh: "在一场卡牌对战中，看清隐私如何泄露。", en: "Discover how personal data slips away, one card at a time." },
     summary: {
       zh: "信息泄露无处不在，我们希望通过游戏卡牌的形式，让玩家快速理解隐私泄露的危害，在生活中保持警惕。",
       en: "A card game that raises awareness of information leakage and personal privacy through play.",
@@ -444,6 +435,7 @@ const allProjects: Project[] = [
       en: "Operational Visuals",
     },
     category: { zh: "运营视觉 · 海报合集", en: "Operational Visuals · Poster Collection" },
+    headline: { zh: "从一张海报，到拿在手里的纪念品。", en: "From posters to keepsakes." },
     summary: {
       zh: "整理我做过的海报项目，以及对应的周边物料与展示图。",
       en: "A collection of poster projects, along with related merchandise and display visuals.",

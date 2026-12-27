@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useAnimationFrame, useInView, useMotionValue, useTransform } from "motion/react";
+import { motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
 import type { Locale } from "@/i18n/config";
-import { getAgentByKey } from "./agentsData";
+import { AGENTS, getAgentByKey } from "./agentsData";
 import { useAgentSelection } from "./AgentSelectionContext";
 
 /**
@@ -103,6 +103,12 @@ const ALL_CARDS: DelegateCardData[] = [
   { type: "job", title: "高级前端工程师", stat: { value: 3, label: "岗位更新" } },
   { type: "job", title: "体验设计师" },
   { type: "talent", title: "高级前端工程师", stat: { value: 3, label: "人才更新" } },
+];
+
+const hiringCards: DelegateCardData[] = [
+  ...ALL_CARDS.filter(card => card.type === "talent"),
+  { type: "talent", title: "产品设计师" },
+  { type: "talent", title: "移动端开发" },
 ];
 
 type DelegateTab = {
@@ -552,7 +558,7 @@ function JobPreviewCard({ job, agentAvatar }: { job: JobCardData; agentAvatar: s
   );
 }
 
-function TalentPreviewCard({ agentAvatar }: { agentAvatar: string }) {
+function TalentPreviewCard({ agentAvatar, recommendations }: { agentAvatar: string; recommendations: boolean }) {
   return (
     <div
       className="w-[289px] shrink-0 rounded-xl bg-white px-3.5 py-4 transition-transform duration-200 hover:-translate-y-1"
@@ -571,7 +577,7 @@ function TalentPreviewCard({ agentAvatar }: { agentAvatar: string }) {
         字节跳动 · 3年经验
       </p>
       <div className="mb-2.5 flex gap-2">
-        {["产品设计", "B 端", "作品集完备"].map((tag) => (
+        {(recommendations ? ["前端开发", "React Native", "跨端开发"] : ["产品设计", "B 端", "作品集完备"]).map((tag) => (
           <span
             key={tag}
             className="rounded px-1.5 py-0.5 text-[12px] leading-[18px]"
@@ -624,11 +630,14 @@ function DraggableRow({ children }: { children: (progress: number) => React.Reac
 function FeatureGroup({
   theme,
   agentAvatar,
+  recommendations = false,
 }: {
   theme: "job" | "talent";
+  recommendations?: boolean;
   agentAvatar: string;
 }) {
   const isJob = theme === "job";
+  const more = isJob || recommendations ? "查看全部" : "阅读完整报告";
   const primary = isJob ? "#3C7A94" : "#A48341";
   const paleBg = isJob ? "#EBF5FA" : "#FAF9EB";
 
@@ -640,7 +649,7 @@ function FeatureGroup({
             {isJob ? <CaseFilledIcon /> : <UserFilledIcon />}
           </span>
           <span className="text-[14px] font-medium leading-5 text-black">
-            {isJob ? "适合你的岗位" : "人才行情报告"}
+            {isJob ? "适合你的岗位" : recommendations ? "推荐候选人" : "人才行情报告"}
           </span>
           {isJob ? (
             <span
@@ -652,7 +661,7 @@ function FeatureGroup({
           ) : null}
         </div>
         <span className="flex items-center text-[12px] leading-[17px]" style={{ color: TEXT_SECONDARY }}>
-          {isJob ? "查看全部" : "阅读完整报告"}
+          {more}
           <ChevronRight />
         </span>
       </div>
@@ -669,8 +678,8 @@ function FeatureGroup({
               </>
             ) : (
               <>
-                <TalentPreviewCard agentAvatar={agentAvatar} />
-                <ViewAllRing color={primary} label="阅读完整报告" progress={progress} />
+                <TalentPreviewCard agentAvatar={agentAvatar} recommendations={recommendations} />
+                <ViewAllRing color={primary} label={more} progress={progress} />
               </>
             )}
           </>
@@ -728,7 +737,7 @@ function CoverflowItem({
       style={{ x, rotateY, z, scale, opacity, zIndex, marginLeft: -COVER_W / 2 }}
     >
       <div
-        className="rounded-xl shadow-[0_24px_48px_rgba(0,0,0,0.14)]"
+        className="rounded-xl shadow-[0_5px_14px_-3px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.025)]"
         style={{ width: 152, height: 145, transform: `scale(${COVER_SCALE})`, transformOrigin: "center" }}
       >
         <DelegateCardView card={card} index={0} />
@@ -741,6 +750,7 @@ function DelegateCoverflow({ cards, tabKey }: { cards: DelegateCardData[]; tabKe
   const [paused, setPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inView = useInView(containerRef, { margin: "100px" });
+  const reduced = useReducedMotion();
   const offset = useMotionValue(0);
   // 卡组重复到至少 8 张：轨道上始终有卡进出，避免视觉稀疏
   const repeat = Math.max(2, Math.ceil(8 / cards.length));
@@ -749,7 +759,7 @@ function DelegateCoverflow({ cards, tabKey }: { cards: DelegateCardData[]; tabKe
 
   // 持续滚动（45px/s），悬停或滚出视口时暂停
   useAnimationFrame((_, delta) => {
-    if (!paused && inView) {
+    if (!paused && inView && !reduced) {
       offset.set((((offset.get() - delta * 0.045) % track) + track) % track);
     }
   });
@@ -785,13 +795,26 @@ function greetingByHour(hour: number) {
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
-function HomeScreenPlay({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
-  const [activeTab, setActiveTab] = useState(0);
+export function HomeScreenPlay({ linked = false, selection }: {
+  linked?: boolean;
+  selection?: ReturnType<typeof useAgentSelection>;
+}) {
+  const shared = useAgentSelection();
+  const { agentKey, setAgentKey } = selection ?? shared;
+  const agent = getAgentByKey(agentKey);
+  const agentAvatar = agent.avatar.selected;
+  const [selectedTab, setSelectedTab] = useState(0);
+  const activeTab = linked ? (agent.side === "c" ? 1 : 2) : selectedTab;
   const tab = TABS[activeTab];
-  const visibleCards = tab.key === "all" ? ALL_CARDS : ALL_CARDS.filter((c) => c.type === tab.key);
-  const { agentKey } = useAgentSelection();
-  const agentAvatar = getAgentByKey(agentKey).avatar.selected;
+  const visibleCards = tab.key === "all" ? ALL_CARDS : tab.key === "talent" ? hiringCards : ALL_CARDS.filter(c => c.type === "job");
+
+  function selectTab(index: number) {
+    if (!linked) return setSelectedTab(index);
+    if (index === activeTab) return;
+    const next = AGENTS.find(a => a.side === (index === 1 ? "c" : "b"));
+    if (next) setAgentKey(next.key);
+  }
+
   const now = new Date();
 
   return (
@@ -804,10 +827,10 @@ function HomeScreenPlay({ locale }: { locale: Locale }) {
           className="inline-block text-[14px] leading-[21px]"
           style={{ color: TEXT_TERTIARY, transform: "skewX(-4deg)" }}
         >
-          {now.getMonth() + 1}月{now.getDate()}日 星期{WEEKDAYS[now.getDay()]}
+          {linked ? `我的经纪人 · ${agent.name}` : `${now.getMonth() + 1}月${now.getDate()}日 星期${WEEKDAYS[now.getDay()]}`}
         </span>
         <span className="text-[20px] font-semibold leading-6 tracking-[0.5px] text-black">
-          {greetingByHour(now.getHours())}，Zoey
+          {linked ? "你好" : greetingByHour(now.getHours())}，Zoey
         </span>
       </div>
 
@@ -815,12 +838,14 @@ function HomeScreenPlay({ locale }: { locale: Locale }) {
       <div className="mb-3 flex h-8 items-center justify-between px-4">
           <div className="flex items-end gap-4">
             {TABS.map((t, i) => {
+              if (linked && t.key === "all") return null;
               const active = i === activeTab;
               return (
                 <button
                   key={t.key}
                   type="button"
-                  onClick={() => setActiveTab(i)}
+                  aria-pressed={active}
+                  onClick={() => selectTab(i)}
                   className="relative pb-1"
                 >
                   <motion.span
@@ -835,7 +860,7 @@ function HomeScreenPlay({ locale }: { locale: Locale }) {
                   </motion.span>
                   {active ? (
                     <motion.span
-                      layoutId="homeTabIndicator"
+                      layoutId={selection ? "previewTabIndicator" : "homeTabIndicator"}
                       className="absolute -bottom-0.5 left-0 right-0 z-0 mx-auto h-2.5 w-6"
                       transition={{ type: "spring", stiffness: 50, damping: 7 }}
                     >
@@ -864,14 +889,16 @@ function HomeScreenPlay({ locale }: { locale: Locale }) {
         </div>
 
       {/* 悬浮委托卡 coverflow：单独拎出来出血，持续滚动、悬停暂停 */}
-      <div className="relative z-20 -mx-14 mt-6 sm:-mx-20">
+      <div className={linked ? "ready-requests relative mt-4" : "relative z-20 -mx-14 mt-6 sm:-mx-20"}>
         <DelegateCoverflow cards={visibleCards} tabKey={tab.key} />
       </div>
 
       {/* 为你精选（滚动入场 stagger） */}
       <div className="mt-2 flex flex-col gap-3 px-4">
         <h3 className="text-[18px] font-semibold leading-6 tracking-[0.5px] text-black">为你精选</h3>
-        {[
+        {linked ? (
+          <FeatureGroup recommendations={!!selection} key={agent.side} theme={agent.side === "c" ? "job" : "talent"} agentAvatar={agentAvatar} />
+        ) : [
           <VoiceBanner key="voice" />,
           <FeatureGroup key="job" theme="job" agentAvatar={agentAvatar} />,
           <FeatureGroup key="talent" theme="talent" agentAvatar={agentAvatar} />,
@@ -899,10 +926,10 @@ export function AgentHomeShowcase({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
 
   return (
-    <section data-nav-theme="light" className="theme-light bg-transparent">
+    <section id="agent-home" data-nav-theme="light" className="scroll-mt-20 theme-light bg-transparent">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-24">
         {/* portfolio 层：标题 + 概括 + 两处批注（与复刻层分离） */}
-        <div className="max-w-3xl">
+        <div className="story-copy max-w-3xl">
           <motion.h2
             data-journey-anchor
             initial={{ opacity: 0, y: 16 }}
@@ -911,39 +938,28 @@ export function AgentHomeShowcase({ locale }: { locale: Locale }) {
             transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="display mt-4 text-3xl leading-[1.15] sm:text-5xl"
           >
-            {isZh ? "求职不海投，招聘不海选" : "No mass-applying. No mass-screening."}
+            {isZh ? "一个首页，两种身份" : "One home screen, two roles"}
           </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-100px" }}
-            transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
-          >
-            {isZh
-              ? "「就绪」是一款 AI 求职招聘产品：六位经纪人分守求职与招聘两端，帮你完成双向匹配。下面是对首页核心区域的一比一交互复刻。"
-              : "Ready is an AI recruitment product: six agents serving both job seekers and recruiters, matching both sides. Below is a pixel-faithful interactive recreation of the home screen."}
-          </motion.p>
 
           <div className="mt-8 grid gap-6 sm:grid-cols-3 lg:hidden">
             {[
               {
-                title: isZh ? "委托 · 双向精准匹配" : "Delegate · precise matching",
+                title: isZh ? "委托" : "Requests",
                 desc: isZh
-                  ? "经纪人先吃透你的需求，再替两端完成匹配——出现在委托里的岗位和候选人，都已经是筛选后的结果：不用海投，也不用反复比对。"
-                  : "Your agent learns your needs first, then matches both sides — everything in your delegate list is already pre-screened.",
+                  ? "经纪人按需求筛选岗位或候选人。"
+                  : "Agents shortlist jobs or candidates based on your needs.",
               },
               {
-                title: isZh ? "适合你的岗位 · 传统岗位池" : "Job feed · traditional browsing",
+                title: isZh ? "岗位列表" : "Jobs",
                 desc: isZh
-                  ? "想自己看看市场行情时，用熟悉的方式浏览全量岗位，是委托之外的补充入口。"
-                  : "A traditional pool for browsing the full market the familiar way, complementing delegates.",
+                  ? "求职者也能自行浏览全部岗位。"
+                  : "Job seekers can also browse all openings.",
               },
               {
-                title: isZh ? "人才行情报告 · 招聘方的市场参照" : "Talent report · market reference",
+                title: isZh ? "人才行情" : "Market report",
                 desc: isZh
-                  ? "同行在招什么岗位、开到什么薪资一目了然，方便招聘方对照调整待遇策略，更快锁定优秀人才。"
-                  : "See what peers are hiring for and at what salary, so recruiters can tune their offers and win better talent.",
+                  ? "招聘者可参考同行的岗位和薪资。"
+                  : "Recruiters can compare roles and salaries across companies.",
               },
             ].map((note, i) => (
               <motion.div
@@ -965,13 +981,13 @@ export function AgentHomeShowcase({ locale }: { locale: Locale }) {
 
           <p className="mt-8 font-sans text-xs text-muted">
             {isZh
-              ? "点击 Tab 切换找工作 / 招人才 · 复刻自 App 真实首页"
-              : "Tap the tabs to switch roles · recreated from the real app home"}
+              ? "点击切换身份"
+              : "Switch between job seeker and recruiter views"}
           </p>
         </div>
 
         {/* 复刻层：纯 App 内容；桌面端两侧批注 + 虚线指向 */}
-        <div className="mt-12 flex justify-center">
+        <div className="story-stage mt-12 flex justify-center">
           {/* 宽度上限 440（桌面批注锚定此列），窄屏收缩为全宽，避免内容被裁 */}
           <div className="relative w-full max-w-[440px]">
             {/* 左侧批注 → 委托卡（锚定复刻列左缘，虚线止于卡片出血边） */}
@@ -984,12 +1000,12 @@ export function AgentHomeShowcase({ locale }: { locale: Locale }) {
             >
               <div className="w-[200px] text-right">
                 <p className="text-sm font-semibold text-fg">
-                  {isZh ? "委托 · 双向精准匹配" : "Delegate · precise matching"}
+                  {isZh ? "委托" : "Requests"}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   {isZh
-                    ? "经纪人先吃透需求，再替两端完成匹配——出现的都是筛选后的结果，不用海投也不用反复比对。"
-                    : "Your agent learns your needs first, then matches both sides — everything is pre-screened."}
+                    ? "经纪人按需求筛选岗位或候选人。"
+                    : "Agents shortlist jobs or candidates based on your needs."}
                 </p>
               </div>
               <span className="ml-3 w-10 border-t border-dashed border-black/25" />
@@ -1008,12 +1024,12 @@ export function AgentHomeShowcase({ locale }: { locale: Locale }) {
               <span className="mr-3 w-10 border-t border-dashed border-black/25" />
               <div className="w-[200px]">
                 <p className="text-sm font-semibold text-fg">
-                  {isZh ? "适合你的岗位 · 传统岗位池" : "Job feed · traditional browsing"}
+                  {isZh ? "岗位列表" : "Jobs"}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   {isZh
-                    ? "想自己看看市场行情时，用熟悉的方式浏览全量岗位，是委托之外的补充入口。"
-                    : "A traditional pool for browsing the full market, complementing delegates."}
+                    ? "求职者也能自行浏览全部岗位。"
+                    : "Job seekers can also browse all openings."}
                 </p>
               </div>
             </motion.div>
@@ -1030,17 +1046,17 @@ export function AgentHomeShowcase({ locale }: { locale: Locale }) {
               <span className="mr-3 w-10 border-t border-dashed border-black/25" />
               <div className="w-[200px]">
                 <p className="text-sm font-semibold text-fg">
-                  {isZh ? "人才行情报告 · 招聘方的市场参照" : "Talent report · market reference"}
+                  {isZh ? "人才行情" : "Market report"}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   {isZh
-                    ? "同行在招什么岗位、开到什么薪资一目了然，方便招聘方对照调整待遇策略，更快锁定优秀人才。"
-                    : "See what peers are hiring for and at what salary, so recruiters can tune their offers and win better talent."}
+                    ? "招聘者可参考同行的岗位和薪资。"
+                    : "Recruiters can compare roles and salaries across companies."}
                 </p>
               </div>
             </motion.div>
 
-            <HomeScreenPlay locale={locale} />
+            <HomeScreenPlay />
           </div>
         </div>
       </div>

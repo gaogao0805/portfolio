@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
+import styles from "./InterviewPreview.module.css";
 import type { Locale } from "@/i18n/config";
 
 /**
@@ -456,7 +457,7 @@ const STATE_PILL_LABEL: Record<DemoState, { zh: string; en: string }> = {
   speaking: { zh: "对方说话中", en: "Speaking" },
 };
 
-function VoiceInterviewDemo({ locale }: { locale: Locale }) {
+export function VoiceInterviewDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [mode, setMode] = useState<"auto" | DemoState>("auto");
   const [autoState, setAutoState] = useState<DemoState>("connecting");
@@ -488,6 +489,7 @@ function VoiceInterviewDemo({ locale }: { locale: Locale }) {
       <div className="mt-4 flex items-center justify-center gap-1.5 whitespace-nowrap">
         <button
           type="button"
+          aria-pressed={mode === "auto"}
           onClick={() => setMode("auto")}
           className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors ${
             mode === "auto" ? "bg-[#171718] text-white" : "bg-black/5 text-[#494949] hover:bg-black/10"
@@ -499,6 +501,7 @@ function VoiceInterviewDemo({ locale }: { locale: Locale }) {
           <button
             key={s}
             type="button"
+            aria-pressed={mode === s}
             onClick={() => setMode(s)}
             className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors ${
               mode === s ? "bg-[#171718] text-white" : "bg-black/5 text-[#494949] hover:bg-black/10"
@@ -510,8 +513,8 @@ function VoiceInterviewDemo({ locale }: { locale: Locale }) {
       </div>
       <p className="mt-2 text-center font-sans text-xs text-muted">
         {isZh
-          ? "光球 1:1 复刻自 App 语音访谈 · 各状态可单独查看"
-          : "Orb 1:1 recreated from the app · inspect each state"}
+          ? "点击切换状态"
+          : "Select a state to preview it"}
       </p>
     </div>
   );
@@ -741,7 +744,16 @@ function StickyNote({
   );
 }
 
-function InsightReportDemo({ locale }: { locale: Locale }) {
+export function InterviewPreview({ locale }: { locale: Locale }) {
+  return (
+    <div className={styles.interview}>
+      <VoiceInterviewDemo locale={locale} />
+      <InsightReportDemo locale={locale} />
+    </div>
+  );
+}
+
+export function InsightReportDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const notes = INSIGHT_NOTES[locale];
   const ref = useRef<HTMLDivElement>(null);
@@ -767,12 +779,7 @@ function InsightReportDemo({ locale }: { locale: Locale }) {
             ))}
       </div>
 
-      <div className="mt-2 flex items-center justify-between">
-        <p className="font-sans text-xs text-muted">
-          {isZh
-            ? "便利贴样式复刻自 App 洞察报告 · 滚入时逐张贴上"
-            : "Sticky notes recreated from the app · posted on scroll"}
-        </p>
+      <div className="mt-2 flex items-center justify-end">
         <button
           type="button"
           onClick={() => setPlayKey((k) => k + 1)}
@@ -792,13 +799,13 @@ export function AgentVoiceShowcase({ locale }: { locale: Locale }) {
   return (
     <>
       {/* 区块一：语音光球全状态展示 */}
-      <section data-nav-theme="light" className="theme-light bg-transparent">
+      <section id="agent-interview" data-nav-theme="light" className="scroll-mt-20 theme-light bg-transparent">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-24">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-16">
-            <div className="order-last flex min-w-0 justify-center lg:order-none lg:justify-start">
+          <div className="story-stack grid grid-cols-1 gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-16">
+            <div className="story-stage order-last flex min-w-0 justify-center lg:order-none lg:justify-start">
               <VoiceInterviewDemo locale={locale} />
             </div>
-            <div className="max-w-xl lg:justify-self-end">
+            <div className="story-copy max-w-xl lg:justify-self-end">
               <span className="font-sans text-xs uppercase tracking-wider text-muted">
                 {isZh ? "语音访谈" : "Voice interview"}
               </span>
@@ -810,7 +817,7 @@ export function AgentVoiceShowcase({ locale }: { locale: Locale }) {
                 transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
                 className="display mt-4 text-3xl leading-[1.15] sm:text-5xl"
               >
-                {isZh ? "语音对话，状态看得见" : "Voice states you can see"}
+                {isZh ? "用光球呈现对话状态" : "A visual cue for each voice state"}
               </motion.h2>
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
@@ -820,8 +827,8 @@ export function AgentVoiceShowcase({ locale }: { locale: Locale }) {
                 className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
               >
                 {isZh
-                  ? "访谈的核心是一颗实时渲染的语音光球：连接时安静呼吸，倾听时随你的音量起伏，思考时放缓游走，回应时饱满律动——不用一行文字，对话的状态就能被感知。"
-                  : "At the heart of the interview is a voice orb rendered in real time: calm while connecting, rippling with your volume as it listens, drifting slowly while thinking, and pulsing richly when it responds — no labels needed, you feel the state of the conversation."}
+                  ? "光球随说话音量起伏，思考时放缓，回答时恢复律动。"
+                  : "The orb follows your voice, slows while the agent thinks and pulses as it replies."}
               </motion.p>
             </div>
           </div>
@@ -831,8 +838,8 @@ export function AgentVoiceShowcase({ locale }: { locale: Locale }) {
       {/* 区块二：便利贴洞察报告 */}
       <section data-nav-theme="light" className="theme-light bg-transparent">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-24">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16">
-            <div className="max-w-xl">
+          <div className="story-stack grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16">
+            <div className="story-copy max-w-xl">
               <span className="font-sans text-xs uppercase tracking-wider text-muted">
                 {isZh ? "洞察报告" : "Insight report"}
               </span>
@@ -844,7 +851,7 @@ export function AgentVoiceShowcase({ locale }: { locale: Locale }) {
                 transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
                 className="display mt-4 text-3xl leading-[1.15] sm:text-5xl"
               >
-                {isZh ? "聊完，便利贴一张张贴上墙" : "Sticky notes, straight from the chat"}
+                {isZh ? "访谈小结" : "Interview highlights"}
               </motion.h2>
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
@@ -855,22 +862,12 @@ export function AgentVoiceShowcase({ locale }: { locale: Locale }) {
               >
                 <p>
                   {isZh
-                    ? "访谈一结束，AI 就把对话凝练成一组便利贴式的职场洞察：核心优势、表达风格、求职方向，逐张贴上。"
-                    : "The moment the conversation ends, the AI condenses it into sticky-note insights: core strengths, communication style, and where you fit — posted one by one."}
-                </p>
-                <p>
-                  {isZh
-                    ? "它让用户更了解自己，也让平台更懂他的需求——画像越清晰，岗位推荐就越准。"
-                    : "It helps users understand themselves, and helps the platform understand their needs: the clearer the profile, the sharper the job matches."}
-                </p>
-                <p>
-                  {isZh
-                    ? "同一套语音对话能力也用在了 onboarding：新用户口述完成整个引导对话，回答自动填入表单，几分钟就走完过去一长串的注册流程。"
-                    : "The same voice flow also powers onboarding — new users simply talk through the whole setup, answers fill the form automatically, and what used to be a long sign-up takes minutes."}
+                    ? "AI 把优势、表达风格和求职方向整理成三张便签，方便回顾。"
+                    : "Three notes capture your strengths, communication style and career direction."}
                 </p>
               </motion.div>
             </div>
-            <div className="flex min-w-0 justify-center lg:justify-end">
+            <div className="story-stage flex min-w-0 justify-center lg:justify-end">
               <InsightReportDemo locale={locale} />
             </div>
           </div>

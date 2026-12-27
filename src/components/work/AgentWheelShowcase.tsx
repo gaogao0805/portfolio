@@ -418,7 +418,7 @@ function AgentWheelScreen() {
   );
 }
 
-function AgentWheelPhone() {
+export function AgentWheelPhone() {
   const frameRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
@@ -462,18 +462,18 @@ export function AgentWheelShowcase({ locale }: { locale: Locale }) {
   const tint = agent.tint;
 
   return (
-    <section data-nav-theme="light" className="theme-light relative overflow-hidden bg-transparent">
+    <section id="agent-picker" data-nav-theme="light" className="scroll-mt-20 theme-light relative overflow-hidden bg-transparent">
       {/* 当前经纪人主题色晕染到整个区块背景，随切换渐变 */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 transition-[background] duration-500"
+        className="agent-tint pointer-events-none absolute inset-0 transition-[background] duration-500"
         style={{
           background: `linear-gradient(180deg, ${tint} 0%, ${tint.replace(", 1)", ", 0)")} 45%)`,
         }}
       />
       <div className="relative mx-auto max-w-6xl px-4 pt-12 sm:px-8 sm:pt-24 lg:pr-0">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
-          <div className="max-w-xl lg:self-center">
+        <div className="story-stack grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+          <div className="story-copy max-w-xl lg:self-center">
             <motion.h2
               data-journey-anchor
               initial={{ opacity: 0, y: 16 }}
@@ -492,13 +492,13 @@ export function AgentWheelShowcase({ locale }: { locale: Locale }) {
               className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
             >
               {isZh
-                ? "「就绪」把 AI 助手做成了六位有人设、有性格的经纪人——4 位服务求职，2 位服务招聘。用户进入产品的第一步，就是通过右下的转盘选择自己的经纪人。"
-                : "Ready turns its AI assistants into six personas — four for job seekers and two for recruiters. The first step of onboarding is picking one on the wheel."}
+                ? "六位 AI 经纪人各有性格，四位帮助求职，两位负责招聘。"
+                : "Each AI agent has a distinct personality. Four help job seekers and two help recruiters."}
             </motion.p>
             <p className="mt-6 font-sans text-xs text-muted">
               {isZh
-                ? "拖动右下转盘或点击头像切换经纪人 · 交互复刻自 App 真实页面"
-                : "Drag the wheel or tap an avatar · interaction recreated from the real app screen"}
+                ? "拖动转盘或点击头像切换"
+                : "Drag the wheel or select an avatar"}
             </p>
 
             {/* 当前经纪人的小状态行（主题色小点 + 名字 + 端别，文字用主题深色） */}
@@ -520,7 +520,7 @@ export function AgentWheelShowcase({ locale }: { locale: Locale }) {
           </div>
 
           {/* 画布贴住区块右缘与底边，转盘就像顶着屏幕角落（移动端 min-w-0 防吹破） */}
-          <div className="flex min-w-0 items-end justify-center lg:justify-end">
+          <div className="story-stage flex min-w-0 items-end justify-center lg:justify-end">
             <AgentWheelPhone />
           </div>
         </div>

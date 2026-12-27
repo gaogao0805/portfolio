@@ -245,7 +245,7 @@ export function MoodDirection({ locale }: { locale: Locale }) {
     <section data-nav-theme="light" className="theme-light bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-24">
         <Reveal>
-          <div className="relative pt-8 sm:pt-10">
+          <div className="story-heading relative pt-8 sm:pt-10">
             <span
               aria-hidden
               className="font-oooh pointer-events-none absolute left-0 top-0 -rotate-2 select-none whitespace-nowrap bg-gradient-to-r from-[#FFCEDB] to-[#FFD8BC] bg-clip-text text-4xl leading-none text-transparent opacity-70 sm:text-6xl"

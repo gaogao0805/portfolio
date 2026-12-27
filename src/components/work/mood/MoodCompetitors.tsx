@@ -195,7 +195,7 @@ export function MoodCompetitors({ locale }: { locale: Locale }) {
     <section data-nav-theme="light" className="theme-light bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
         <Reveal>
-          <div className="relative pt-8 sm:pt-10">
+          <div className="story-heading relative pt-8 sm:pt-10">
             <span
               aria-hidden
               className="font-oooh pointer-events-none absolute left-0 top-0 -rotate-2 select-none whitespace-nowrap bg-gradient-to-r from-[#FFCEDB] to-[#FFD8BC] bg-clip-text text-4xl leading-none text-transparent opacity-70 sm:text-6xl"
@@ -221,7 +221,7 @@ export function MoodCompetitors({ locale }: { locale: Locale }) {
               : "* AI chat: guided on 心境奇旅; habits/goals: a growth path on 林间聊愈室."}
           </p>
 
-          <div className="mt-8 max-w-4xl space-y-4">
+          <div className="story-copy mt-8 max-w-4xl space-y-4">
             <p className="text-sm leading-relaxed text-black/60 sm:text-base">
               {isZh
                 ? "当前主流的情绪记录与疗愈类产品大多集中在两类路径：一类以 StressWatch、AMood 为代表，强调生理数据驱动的压力监测；另一类如 MOODA、心光和林间聊愈室，更关注情绪表达、可视化呈现和 AI 陪伴式疗愈。解压小橙子和 Grow 等则提供轻量化的解压或行为成长工具，但缺乏深层情绪理解。"
